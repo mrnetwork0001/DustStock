@@ -31,7 +31,7 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md">
-      <div className="page-container flex items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
+      <div className="page-container-wide flex items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
         <a
           href="#top"
           className="flex items-center gap-2.5 justify-self-start rounded-xl"

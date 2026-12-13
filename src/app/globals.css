@@ -39,6 +39,13 @@ summary {
   margin-inline: auto;
 }
 
+/* Header bar: half the side margin of the page content, so it sits wider. */
+.page-container-wide {
+  width: 100%;
+  max-width: max(72rem, calc(75vw + 18rem));
+  margin-inline: auto;
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }
