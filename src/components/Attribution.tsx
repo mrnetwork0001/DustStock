@@ -11,13 +11,13 @@ export function CoinGeckoAttribution({
   className?: string;
 }) {
   return (
-    <span className={`text-xs text-zinc-500 ${className}`}>
+    <span className={`text-xs text-mute ${className}`}>
       Powered by{" "}
       <a
         href={COINGECKO_API_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="font-semibold text-emerald-700 underline-offset-2 hover:underline"
+        className="link-rule font-semibold text-bone"
       >
         CoinGecko API
       </a>

@@ -37,7 +37,7 @@ export function TokenLogo({
           backgroundColor: accentColor || undefined,
         }}
         className={`inline-flex shrink-0 select-none items-center justify-center rounded-full font-bold ${
-          accentColor ? "text-white" : "bg-zinc-200 text-zinc-600"
+          accentColor ? "text-ink" : "bg-panel-2 text-bone"
         } ${className}`}
       >
         {letter}
@@ -57,7 +57,7 @@ export function TokenLogo({
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       style={style}
-      className={`shrink-0 rounded-full bg-zinc-100 object-cover ring-1 ring-zinc-200/70 ${className}`}
+      className={`shrink-0 rounded-full bg-panel-2 object-cover ring-1 ring-line ${className}`}
     />
   );
 }
