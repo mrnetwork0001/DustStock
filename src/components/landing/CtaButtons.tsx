@@ -1,4 +1,4 @@
-import { ArrowRight, Wallet } from "lucide-react";
+import { Wallet } from "lucide-react";
 
 interface CtaButtonsProps {
   connected: boolean;
@@ -29,7 +29,6 @@ export function CtaButtons({
         }`}
       >
         Try it with a demo wallet
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </button>
       <button
         type="button"
