@@ -1,6 +1,37 @@
 import type { Metadata, Viewport } from "next";
+import { DM_Mono, Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
 import { WalletProvider } from "@/components/WalletProvider";
+import { DustField } from "@/components/motion/DustField";
+import { MotionRoot } from "@/components/motion/MotionRoot";
+
+// Display: Fraunces (its italic carries the accent words). Body and UI: Manrope.
+// Small labels and every number: DM Mono.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz", "SOFT"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+const dmMono = DM_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-dm-mono",
+  display: "swap",
+});
+
+/**
+ * Runs before first paint. Turns on the scroll-reveal hidden states only when JS is
+ * running, and turns them back off if the app has not started a few seconds later,
+ * so content can never be left invisible.
+ */
+const REVEAL_BOOTSTRAP = `(function(){var d=document.documentElement;d.classList.add("js-reveal");setTimeout(function(){if(!window.__revealReady)d.classList.remove("js-reveal")},4000)})()`;
 
 function getAppUrl(): URL {
   const candidates = [
@@ -58,7 +89,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: "#0a0f0d",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -67,8 +99,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-zinc-50 text-zinc-950">
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${manrope.variable} ${dmMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: REVEAL_BOOTSTRAP }} />
+      </head>
+      <body className="min-h-screen">
+        <DustField />
+        <MotionRoot />
         <WalletProvider>{children}</WalletProvider>
       </body>
     </html>

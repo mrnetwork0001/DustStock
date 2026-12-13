@@ -1,21 +1,62 @@
 @import "tailwindcss";
 
-:root {
-  --bg: #fafafa;
-  --fg: #09090b;
+/* ------------------------------------------------------------------
+   DustStock design tokens (single source of truth).
+   Idea: loose "dust" (sand) settles into something "solid" (lime).
+   Usable as Tailwind classes: bg-ink, bg-panel, text-bone, text-mute,
+   border-line, bg-lime, text-dust, text-up, text-down, font-display...
+   ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #0a0f0d;        /* page background */
+  --color-panel: #101815;      /* raised surface */
+  --color-panel-2: #17221e;    /* inset / hover surface */
+  --color-line: #25342e;       /* hairlines and borders */
+  --color-bone: #f1eee4;       /* primary text */
+  --color-mute: #a3afa8;       /* secondary text */
+  --color-faint: #6b7871;      /* tertiary text, disabled */
+  --color-lime: #c8f751;       /* the one accent: actions, "solid" things */
+  --color-lime-deep: #a9db39;  /* accent hover / pressed */
+  --color-dust: #e8d9a8;       /* sand: leftover coins, dust motes */
+  --color-up: #7be0a0;         /* price up */
+  --color-down: #ff8370;       /* price down, errors */
+  --color-warn: #f2b84b;       /* cautions, market closed */
+
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius-panel: 1.5rem;      /* cards and panels */
+  --radius-tile: 1rem;         /* rows, inputs, small tiles */
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1); /* things coming to rest */
 }
 
+
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  background: var(--color-ink);
+  color-scheme: dark;
 }
 
 body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto,
-    sans-serif;
+  /* Transparent on purpose: the ink colour is on <html> so the fixed dust field
+     (z-index -1) shows through behind all content. */
+  background: transparent;
+  color: var(--color-bone);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
 }
 
 /* Tailwind v4 no longer sets a pointer cursor on buttons. */
@@ -26,9 +67,10 @@ summary {
 }
 
 /* One consistent, visible keyboard focus ring everywhere. */
-:where(a, button, input, select, summary, [tabindex]):focus-visible {
-  outline: 2px solid #059669;
-  outline-offset: 2px;
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 /* The one centered page container. Wider than 72rem screens get exactly half the side
@@ -50,7 +92,250 @@ summary {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle entrance - CSS only; switched off by the reduced-motion block below. */
+/* ------------------------------------------------------------------
+   Shared building blocks (used by every component, keep names stable)
+   ------------------------------------------------------------------ */
+
+/* Raised surface. */
+.panel {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+}
+
+/* Inset surface: rows, tiles, wells inside a panel. */
+.panel-inset {
+  background: var(--color-panel-2);
+  border-radius: var(--radius-tile);
+}
+
+/* Small mono label: section labels, table heads, captions. */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+}
+
+/* 1px rule. Works on <hr> and on empty divs. */
+.hairline {
+  display: block;
+  width: 100%;
+  height: 1px;
+  border: 0;
+  background: var(--color-line);
+}
+
+/* Numbers: DM Mono with tabular figures. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Buttons. Pills. Lime is the only filled button on the page. */
+.btn-primary,
+.btn-ghost {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.18s var(--ease-settle),
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.btn-primary {
+  isolation: isolate;
+  background: var(--color-lime);
+  color: var(--color-ink);
+  border: 1px solid transparent;
+}
+/* Soft lime glow: a blurred copy underneath, opacity-only so it stays cheap. */
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-lime);
+  filter: blur(18px);
+  opacity: 0;
+  transform: translateY(6px) scale(0.92);
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-settle);
+  pointer-events: none;
+}
+.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--color-lime-deep);
+  transform: translateY(-1px);
+}
+.btn-primary:hover:not(:disabled):not([aria-disabled="true"])::after {
+  opacity: 0.38;
+  transform: translateY(8px) scale(0.96);
+}
+.btn-primary:active:not(:disabled):not([aria-disabled="true"]),
+.btn-ghost:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(1px) scale(0.975);
+  transition-duration: 0.06s;
+}
+.btn-primary:active:not(:disabled)::after {
+  opacity: 0.18;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-bone);
+  border: 1px solid var(--color-line);
+}
+.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--color-panel-2);
+  border-color: var(--color-faint);
+}
+
+.btn-primary:disabled,
+.btn-primary[aria-disabled="true"] {
+  background: var(--color-panel-2);
+  color: var(--color-faint);
+  border-color: var(--color-line);
+  cursor: not-allowed;
+}
+.btn-ghost:disabled,
+.btn-ghost[aria-disabled="true"] {
+  color: var(--color-faint);
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  height: 2.25rem;
+  padding: 0 1rem;
+  font-size: 0.8125rem;
+  gap: 0.375rem;
+}
+
+/* Dark text input. */
+.input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 1rem;
+  background: var(--color-ink);
+  color: var(--color-bone);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-tile);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.input::placeholder {
+  color: var(--color-faint);
+}
+.input:hover {
+  border-color: var(--color-faint);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--color-lime);
+}
+.input:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 2px;
+}
+.input:disabled {
+  color: var(--color-faint);
+  cursor: not-allowed;
+}
+
+/* Spotlight: a soft radial glow that follows the pointer. The Spotlight
+   helper sets --mx / --my (px, relative to the element) on pointermove. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    22rem circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--color-lime) 13%, transparent),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+/* One-shot colour flash for a price that just changed. The colour is
+   painted on an overlay and only its opacity animates. */
+.flash-up,
+.flash-down {
+  position: relative;
+}
+.flash-up::after,
+.flash-down::after {
+  content: "";
+  position: absolute;
+  inset: -0.15em -0.4em;
+  border-radius: 0.5em;
+  opacity: 0;
+  pointer-events: none;
+  animation: price-flash 1.1s ease-out both;
+}
+.flash-up::after {
+  background: color-mix(in srgb, var(--color-up) 34%, transparent);
+}
+.flash-down::after {
+  background: color-mix(in srgb, var(--color-down) 34%, transparent);
+}
+@keyframes price-flash {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* One-shot rise + fade for rows that were just added. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 0.55s var(--ease-settle) both;
+}
+
+/* Legacy entrance helpers, kept working. */
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -70,7 +355,7 @@ summary {
   }
 }
 .fade-up {
-  animation: fade-up 0.5s ease-out both;
+  animation: fade-up 0.6s var(--ease-settle) both;
 }
 .fade-up-late {
   animation-delay: 0.12s;
@@ -79,14 +364,957 @@ summary {
   animation: fade-in 0.2s ease-out both;
 }
 
+/* Text link whose underline grows from the left. */
+.link-grow {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+}
+.link-grow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s var(--ease-settle);
+}
+.link-grow:hover::after,
+.link-grow:focus-visible::after {
+  transform: scaleX(1);
+}
+/* Variant: underline always there, faint, and a lime one grows over it. */
+.link-rule {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+  background: linear-gradient(var(--color-line), var(--color-line)) left bottom / 100% 1px no-repeat;
+  padding-bottom: 2px;
+}
+.link-rule::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-lime);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s var(--ease-settle);
+}
+/* A comfortable hit area around the short text link. */
+.link-rule::before {
+  content: "";
+  position: absolute;
+  inset: -12px -8px;
+}
+.link-rule:hover::after,
+.link-rule:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ------------------------------------------------------------------
+   Type
+   ------------------------------------------------------------------ */
+.font-display {
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 70;
+}
+/* The italic accent inside a headline. */
+.accent-italic {
+  font-style: italic;
+  font-weight: 300;
+  font-variation-settings: "SOFT" 100;
+}
+
+/* ------------------------------------------------------------------
+   Backdrop: the dust field
+   ------------------------------------------------------------------ */
+.dust-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* The "light beam" the dust hangs in. Static. */
+  background:
+    radial-gradient(62rem 40rem at 78% -10%, color-mix(in srgb, var(--color-lime) 8%, transparent), transparent 68%),
+    radial-gradient(48rem 34rem at 4% 6%, color-mix(in srgb, var(--color-dust) 5%, transparent), transparent 70%);
+}
+.dust-field-canvas {
+  /* Sized by CSS only; the script scales just the backing store by devicePixelRatio. */
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100vw;
+  opacity: 0.85;
+  transition: opacity 0.9s ease;
+}
+.dust-field-canvas[data-dim="true"] {
+  opacity: 0.32;
+}
+
+/* ------------------------------------------------------------------
+   Header, logo, scroll progress
+   ------------------------------------------------------------------ */
+.site-header {
+  background: color-mix(in srgb, var(--color-ink) 80%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border-bottom: 1px solid var(--color-line);
+}
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-lime);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.btn-ghost.demo-on {
+  border-color: var(--color-lime);
+  color: var(--color-lime);
+}
+
+.logo-mark {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.logo-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.7s var(--ease-settle);
+}
+/* The stray dots hover above their bar, and drop into place on hover. */
+.logo-dot-loose {
+  animation: logo-loose 4.5s ease-in-out infinite alternate;
+}
+.logo-dot-loose:nth-of-type(odd) {
+  animation-duration: 5.6s;
+  animation-delay: -2s;
+}
+@keyframes logo-loose {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-14px);
+  }
+}
+.logo-hover:hover .logo-dot-loose {
+  animation: none;
+  transform: translateY(26px);
+}
+
+/* ------------------------------------------------------------------
+   Scroll reveals
+   Hidden states exist only when JS is running (html.js-reveal) and the
+   visitor has not asked for reduced motion. MotionRoot adds [data-in].
+   ------------------------------------------------------------------ */
+.word {
+  display: inline-block;
+  /* A line mask that still leaves room for descenders and italic overhang. */
+  clip-path: inset(-0.12em -0.14em -0.2em -0.08em);
+}
+.word-inner {
+  display: inline-block;
+}
+.typed-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.typed-label-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  animation: dot-pulse 2.4s ease-in-out infinite;
+}
+.typed-label-rule {
+  flex: 1 1 2rem;
+  min-width: 1rem;
+  height: 1px;
+  background: var(--color-line);
+  transform-origin: left center;
+}
+.ruled-line {
+  display: block;
+  height: 1px;
+  background: var(--color-line);
+}
+
+@keyframes word-rise {
+  from {
+    transform: translateY(135%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Load-time versions (hero): CSS only, so they play even before the app starts. */
+.words-now .word-inner {
+  animation: word-rise 1s var(--ease-settle) both;
+  animation-delay: calc(var(--i, 0) * 55ms + 120ms);
+}
+.typed-label-now .typed-label-text {
+  animation: type-in calc(var(--chars, 20) * 26ms) steps(var(--chars, 20), end) both;
+  animation-delay: 0.1s;
+}
+.typed-label-now .typed-label-rule {
+  animation: rule-draw 1.1s var(--ease-settle) both;
+  animation-delay: calc(var(--chars, 20) * 26ms + 0.1s);
+}
+.hero-late {
+  animation: rise-in 1s var(--ease-settle) both;
+  animation-delay: 0.55s;
+}
+.hero-late-2 {
+  animation-delay: 0.68s;
+}
+.hero-late-3 {
+  animation-delay: 0.8s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js-reveal [data-reveal="rise"] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.7s ease,
+      transform 0.9s var(--ease-settle);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  .js-reveal [data-reveal="fade"] {
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  .js-reveal [data-reveal="rise"][data-in],
+  .js-reveal [data-reveal="fade"][data-in] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js-reveal [data-reveal="line"] {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1.2s var(--ease-settle);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  .js-reveal [data-reveal="line"][data-in] {
+    transform: scaleX(1);
+  }
+
+  .js-reveal [data-reveal="words"] .word-inner {
+    transform: translateY(135%);
+    transition: transform 1s var(--ease-settle);
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
+  .js-reveal [data-reveal="words"][data-in] .word-inner {
+    transform: none;
+  }
+
+  .js-reveal [data-reveal="label"] .typed-label-text {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path calc(var(--chars, 20) * 26ms) steps(var(--chars, 20), end);
+  }
+  .js-reveal [data-reveal="label"][data-in] .typed-label-text {
+    clip-path: inset(0 0 0 0);
+  }
+  .js-reveal [data-reveal="label"] .typed-label-rule {
+    transform: scaleX(0);
+    transition: transform 1.1s var(--ease-settle);
+    transition-delay: calc(var(--chars, 20) * 26ms);
+  }
+  .js-reveal [data-reveal="label"][data-in] .typed-label-rule {
+    transform: scaleX(1);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Small shared pieces
+   ------------------------------------------------------------------ */
+.skeleton {
+  background: var(--color-panel-2);
+  animation: skeleton 1.4s ease-in-out infinite alternate;
+}
+@keyframes skeleton {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.status-dot {
+  animation: dot-pulse 2.4s ease-in-out infinite;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-tile);
+  background: var(--color-panel);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-mute);
+}
+.notice-warn {
+  border-color: color-mix(in srgb, var(--color-warn) 45%, var(--color-line));
+  color: var(--color-bone);
+}
+.notice-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+}
+
+/* ------------------------------------------------------------------
+   The settle (hero object)
+   One 6s loop: chips drift in, sweep along an arc into the centre,
+   and one tile lands there with a small overshoot and a lime ring.
+   ------------------------------------------------------------------ */
+.settle {
+  --loop: 6s;
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: 5% 3% 13%;
+  perspective: 1100px;
+}
+.settle-shadow {
+  position: absolute;
+  left: 14%;
+  right: 10%;
+  bottom: 3%;
+  height: 13%;
+  border-radius: 50%;
+  background: #000;
+  filter: blur(26px);
+  opacity: 0.6;
+  animation: settle-shadow 12s ease-in-out infinite alternate;
+}
+.settle-float {
+  transform-style: preserve-3d;
+  animation: settle-float 12s ease-in-out infinite alternate;
+}
+.settle-tilt {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.7s var(--ease-settle);
+}
+.settle-tray {
+  position: relative;
+  aspect-ratio: 1 / 0.86;
+  transform-style: preserve-3d;
+  transform: rotateX(13deg) rotateY(-11deg) rotateZ(2.5deg);
+}
+.settle-glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid color-mix(in srgb, var(--color-bone) 20%, transparent);
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--color-panel-2) 94%, transparent),
+    color-mix(in srgb, var(--color-panel) 88%, transparent) 55%,
+    color-mix(in srgb, var(--color-ink) 90%, transparent)
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-bone) 12%, transparent);
+}
+/* The tray's inner lip. */
+.settle-glass::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 19px;
+  border: 1px solid color-mix(in srgb, var(--color-bone) 6%, transparent);
+}
+.settle-sweep {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 26%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-bone) 8%, transparent) 40%,
+    color-mix(in srgb, var(--color-lime) 9%, transparent) 60%,
+    transparent
+  );
+  transform: translateX(-170%) skewX(-18deg);
+  animation: settle-sweep var(--loop) ease-in-out infinite;
+}
+.settle-tag {
+  position: absolute;
+  top: 8%;
+  left: 8%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transform: translateZ(8px);
+}
+.settle-stage {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: 76%;
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%) translateZ(30px);
+}
+.settle-slot {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  border: 1px dashed color-mix(in srgb, var(--color-mute) 38%, transparent);
+}
+.settle-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 26px;
+  border: 2px solid var(--color-lime);
+  opacity: 0;
+  animation: settle-ring var(--loop) ease-out infinite;
+}
+.settle-tile {
+  position: relative;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--color-bone) 13%, transparent);
+  background: var(--color-panel-2);
+  box-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.75);
+  animation: settle-tile var(--loop) var(--ease-settle) infinite;
+}
+.settle-orbits {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(56px);
+}
+.settle-orbit,
+.settle-chip-path {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  animation-duration: var(--loop);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-delay: var(--d, 0s);
+}
+.settle-orbit {
+  animation-name: settle-orbit;
+}
+.settle-chip-path {
+  animation-name: settle-chip;
+}
+.settle-chip {
+  display: block;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 34% 30%, #f8efcf, var(--color-dust) 52%, #b3a26c);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(10, 15, 13, 0.16),
+    0 6px 12px -4px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes settle-float {
+  from {
+    transform: translateY(6px) rotate(-0.6deg);
+  }
+  to {
+    transform: translateY(-10px) rotate(0.8deg);
+  }
+}
+@keyframes settle-shadow {
+  from {
+    transform: translateX(-8px) scale(1.04);
+    opacity: 0.62;
+  }
+  to {
+    transform: translateX(10px) scale(0.9);
+    opacity: 0.42;
+  }
+}
+@keyframes settle-sweep {
+  0% {
+    transform: translateX(-170%) skewX(-18deg);
+  }
+  36%,
+  100% {
+    transform: translateX(560%) skewX(-18deg);
+  }
+}
+@keyframes settle-orbit {
+  0% {
+    transform: rotate(calc(var(--a) - 18deg));
+    animation-timing-function: linear;
+  }
+  14% {
+    transform: rotate(var(--a));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.6);
+  }
+  43%,
+  100% {
+    transform: rotate(calc(var(--a) + 100deg));
+  }
+}
+@keyframes settle-chip {
+  0% {
+    transform: translateX(calc(var(--r) * 1.14)) scale(0.4);
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  8% {
+    opacity: 1;
+  }
+  14% {
+    transform: translateX(var(--r)) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
+  }
+  39% {
+    opacity: 1;
+  }
+  43%,
+  100% {
+    transform: translateX(0) scale(0.25);
+    opacity: 0;
+  }
+}
+@keyframes settle-tile {
+  0%,
+  45% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  58% {
+    transform: scale(0.988);
+  }
+  63%,
+  91% {
+    opacity: 1;
+    transform: scale(1);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@keyframes settle-ring {
+  0%,
+  49% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  53% {
+    opacity: 0.9;
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: scale(1.17);
+  }
+}
+.settle[data-paused="true"] *,
+.settle[data-paused="true"] *::before,
+.settle[data-paused="true"] *::after {
+  animation-play-state: paused;
+}
+
+/* ------------------------------------------------------------------
+   Hero: "what you can own" strip
+   ------------------------------------------------------------------ */
+.own-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+}
+.own-cell {
+  /* Right and bottom hairlines; the container clips the outer ones. */
+  box-shadow:
+    1px 0 0 var(--color-line),
+    0 1px 0 var(--color-line);
+}
+.own-link {
+  display: block;
+  height: 100%;
+  padding: 1.25rem 1rem 1.25rem 0.25rem;
+}
+.own-cell:nth-child(even) .own-link {
+  padding-left: 1rem;
+}
+a.own-link::after {
+  /* A lime underline that grows on hover. */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-lime);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.5s var(--ease-settle);
+}
+a.own-link:hover::after,
+a.own-link:focus-visible::after {
+  transform: scaleX(1);
+}
+@media (min-width: 640px) {
+  .own-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .own-cell .own-link,
+  .own-cell:nth-child(even) .own-link {
+    padding: 1.5rem 1.25rem;
+  }
+}
+@media (min-width: 1024px) {
+  .own-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------------
+   How it works: the rail
+   ------------------------------------------------------------------ */
+.rail-wrap {
+  position: relative;
+}
+.rail-line {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-dust) 55%, transparent),
+    var(--color-line) 30%,
+    var(--color-line) 62%,
+    var(--color-lime)
+  );
+}
+.rail {
+  position: relative;
+  display: grid;
+  gap: 2.75rem;
+}
+.rail-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 24px;
+  margin-bottom: 1.25rem;
+  padding-right: 0.875rem;
+  background: var(--color-ink);
+}
+@media (min-width: 768px) {
+  .rail-line {
+    display: block;
+  }
+  .rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem;
+  }
+  .rail-marker {
+    margin-bottom: 2.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Always open: the week bars
+   ------------------------------------------------------------------ */
+.week-track {
+  position: relative;
+  flex: 1;
+  height: 0.875rem;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-panel-2);
+}
+.week-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+/* Half-hour ticks cut into the bar. */
+.week-ticks {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(100% / 48 - 1px),
+    var(--color-ink) calc(100% / 48 - 1px),
+    var(--color-ink) calc(100% / 48)
+  );
+}
+
+/* ------------------------------------------------------------------
+   Blink preview, FAQ, closing panel
+   ------------------------------------------------------------------ */
+.blink-card {
+  transform: rotate(-2.2deg);
+  transition: transform 0.6s var(--ease-settle);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+}
+.blink-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+.faq-item {
+  border-top: 1px solid var(--color-line);
+}
+.faq-item:last-child {
+  border-bottom: 1px solid var(--color-line);
+}
+.faq-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.375rem 0;
+  list-style: none;
+  color: var(--color-bone);
+  transition: color 0.2s ease;
+}
+.faq-summary::-webkit-details-marker {
+  display: none;
+}
+.faq-chevron {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line);
+  color: var(--color-mute);
+  transition:
+    transform 0.45s var(--ease-settle),
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.faq-summary:hover .faq-chevron {
+  background: var(--color-panel-2);
+  color: var(--color-bone);
+}
+details[open] > .faq-summary .faq-chevron {
+  transform: rotate(180deg);
+  border-color: var(--color-lime);
+  color: var(--color-lime);
+}
+details[open] > .faq-answer {
+  animation: rise-in 0.5s var(--ease-settle) both;
+}
+
+.final-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    44rem 20rem at 50% 118%,
+    color-mix(in srgb, var(--color-lime) 17%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------
+   Wallet button and wallet picker (Solana wallet adapter), restyled
+   ------------------------------------------------------------------ */
+.wallet-adapter-button {
+  font-family: var(--font-sans) !important;
+}
 .wallet-adapter-button-trigger {
-  background-color: #09090b !important;
+  background-color: var(--color-lime) !important;
+  color: var(--color-ink) !important;
   border-radius: 9999px !important;
   height: 40px !important;
   font-size: 14px !important;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
   padding: 0 18px !important;
   white-space: nowrap;
+  transition:
+    background-color 0.18s ease,
+    transform 0.18s var(--ease-settle);
+}
+.wallet-adapter-button-trigger:not([disabled]):hover {
+  background-color: var(--color-lime-deep) !important;
+  transform: translateY(-1px);
+}
+.wallet-adapter-button-trigger:not([disabled]):active {
+  transform: translateY(1px) scale(0.975);
+}
+.wallet-adapter-button-trigger .wallet-adapter-button-start-icon {
+  margin-right: 8px !important;
+}
+.wallet-adapter-button-trigger .wallet-adapter-button-start-icon,
+.wallet-adapter-button-trigger .wallet-adapter-button-start-icon img {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 6px;
+}
+.wallet-adapter-button:not([disabled]):focus-visible {
+  outline: 2px solid var(--color-lime) !important;
+  outline-offset: 3px;
+}
+
+.wallet-adapter-dropdown-list {
+  background: var(--color-panel) !important;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-tile) !important;
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.8) !important;
+  padding: 6px !important;
+  grid-row-gap: 2px !important;
+  font-family: var(--font-sans) !important;
+}
+.wallet-adapter-dropdown-list-item {
+  border-radius: 10px !important;
+  color: var(--color-bone) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  height: 38px !important;
+}
+.wallet-adapter-dropdown-list-item:not([disabled]):hover {
+  background-color: var(--color-panel-2) !important;
+}
+
+.wallet-adapter-modal-overlay {
+  background: color-mix(in srgb, var(--color-ink) 78%, transparent) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.wallet-adapter-modal-wrapper {
+  background: var(--color-panel) !important;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel) !important;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9) !important;
+  font-family: var(--font-sans) !important;
+  max-width: 420px !important;
+}
+.wallet-adapter-modal-title {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  font-size: 1.75rem !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.02em;
+  color: var(--color-bone) !important;
+  padding: 64px 40px 28px !important;
+}
+.wallet-adapter-modal-button-close {
+  background: var(--color-panel-2) !important;
+  border: 1px solid var(--color-line) !important;
+  top: 16px !important;
+  right: 16px !important;
+}
+.wallet-adapter-modal-button-close svg {
+  fill: var(--color-mute) !important;
+}
+.wallet-adapter-modal-button-close:hover svg {
+  fill: var(--color-bone) !important;
+}
+.wallet-adapter-modal-list {
+  padding: 0 12px !important;
+  margin: 0 0 8px !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button {
+  border-radius: var(--radius-tile) !important;
+  color: var(--color-bone) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  height: 52px !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
+  background-color: var(--color-panel-2) !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button span {
+  font-family: var(--font-mono);
+  font-size: 11px !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-mute) !important;
+  opacity: 1 !important;
+}
+.wallet-adapter-modal-list-more {
+  color: var(--color-mute) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+}
+.wallet-adapter-modal-list-more svg {
+  fill: var(--color-mute) !important;
+}
+.wallet-adapter-modal-middle {
+  padding: 0 24px 24px !important;
+}
+.wallet-adapter-modal-middle-button {
+  background-color: var(--color-lime) !important;
+  color: var(--color-ink) !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
 }
 
 @media (max-width: 480px) {
@@ -94,7 +1322,41 @@ summary {
     padding: 0 14px !important;
     font-size: 13px !important;
   }
+  .wallet-adapter-modal-title {
+    font-size: 1.5rem !important;
+    padding: 56px 24px 24px !important;
+  }
 }
+
+/* The settle and the backdrop under reduced motion: a calm, finished state. */
+@media (prefers-reduced-motion: reduce) {
+  .settle-float,
+  .settle-shadow,
+  .settle-sweep,
+  .settle-ring,
+  .logo-dot-loose {
+    animation: none;
+  }
+  .settle-tile {
+    animation: none;
+    opacity: 1;
+  }
+  .words-now .word-inner,
+  .typed-label-now .typed-label-text,
+  .typed-label-now .typed-label-rule,
+  .hero-late {
+    animation: none;
+  }
+  .settle-orbit {
+    animation: none;
+    transform: rotate(var(--a));
+  }
+  .settle-chip-path {
+    animation: none;
+    transform: translateX(var(--r));
+  }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   html {
