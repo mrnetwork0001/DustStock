@@ -1,14 +1,14 @@
-import { ChevronDown } from "lucide-react";
+import { Reveal } from "../motion/Reveal";
 import { SectionHeading } from "./SectionHeading";
 
 const FAQ = [
   {
-    q: "What is \u201cdust\u201d?",
-    a: "Small amounts of coins left over in your wallet - usually worth a few cents to a few dollars each - that are too fiddly to sell one at a time.",
+    q: "What is “dust”?",
+    a: "Small amounts of coins left over in your wallet, usually worth a few cents to a few dollars each, that are too fiddly to sell one at a time.",
   },
   {
     q: "Is this the real stock?",
-    a: "No. It's a token issued by Backed (not by DustStock) that gives you price exposure, not shareholder rights such as voting. These tokens aren't available in every country - including the United States.",
+    a: "No. It's a token issued by Backed (not by DustStock) that gives you price exposure, not shareholder rights such as voting. These tokens aren't available in every country, including the United States.",
   },
   {
     q: "Do you hold my money?",
@@ -20,7 +20,7 @@ const FAQ = [
   },
   {
     q: "Can I undo a sweep?",
-    a: "No - once you approve a trade it is final. You can trade back whenever you like, at whatever the price is then.",
+    a: "No. Once you approve a trade it is final. You can trade back whenever you like, at whatever the price is then.",
   },
   {
     q: "What's a Blink?",
@@ -30,22 +30,38 @@ const FAQ = [
 
 export function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="mt-16 max-w-3xl">
-      <SectionHeading id="faq-title" title="Questions, answered plainly" />
-      <div className="mt-4 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white">
-        {FAQ.map((item) => (
-          <details key={item.q} name="faq" className="group">
-            <summary className="flex list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 text-sm font-semibold text-zinc-900 [&::-webkit-details-marker]:hidden">
-              {item.q}
-              <ChevronDown
-                className="h-4 w-4 shrink-0 text-zinc-400 transition group-open:rotate-180"
-                aria-hidden="true"
-              />
-            </summary>
-            <p className="px-5 pb-4 text-sm leading-relaxed text-zinc-600">
-              {item.a}
-            </p>
-          </details>
+    <section id="faq" aria-labelledby="faq-title" className="mx-auto mt-24 max-w-3xl sm:mt-32">
+      <SectionHeading
+        id="faq-title"
+        eyebrow="FAQ"
+        title="Questions, answered plainly"
+        italic="answered plainly"
+      />
+      <div className="mt-8">
+        {FAQ.map((item, i) => (
+          <Reveal key={item.q} index={i} className="faq-item">
+            <details name="faq" className="group">
+              <summary className="faq-summary">
+                <span className="font-display text-xl leading-snug sm:text-2xl">
+                  {item.q}
+                </span>
+                <span aria-hidden="true" className="faq-chevron">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+                    <path
+                      d="M3.5 6l4.5 4.5L12.5 6"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </summary>
+              <p className="faq-answer max-w-2xl pb-6 pr-10 text-[15px] leading-relaxed text-mute">
+                {item.a}
+              </p>
+            </details>
+          </Reveal>
         ))}
       </div>
     </section>
