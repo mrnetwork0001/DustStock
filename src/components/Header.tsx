@@ -2,8 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { Sparkles } from "lucide-react";
-import type { MarketHoursStatus } from "@/lib/types";
-import { MarketStatusPill } from "./MarketStatusPill";
 
 const WalletMultiButton = dynamic(
   async () =>
@@ -20,7 +18,6 @@ const WalletMultiButton = dynamic(
 );
 
 interface HeaderProps {
-  marketStatus: MarketHoursStatus | null;
   demoMode: boolean;
   /** true while a real trade is in flight: demo and wallet switching are paused */
   locked?: boolean;
@@ -28,17 +25,16 @@ interface HeaderProps {
 }
 
 export function Header({
-  marketStatus,
   demoMode,
   locked = false,
   onToggleDemo,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md">
-      <div className="page-container flex items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
+      <div className="page-container flex items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
         <a
           href="#top"
-          className="flex items-center gap-2.5 rounded-xl"
+          className="flex items-center gap-2.5 justify-self-start rounded-xl"
           aria-label="DustStock home"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-950 text-white shadow-sm">
@@ -70,14 +66,7 @@ export function Header({
           ))}
         </nav>
 
-        {marketStatus && (
-          <MarketStatusPill
-            status={marketStatus}
-            className="hidden xl:inline-flex"
-          />
-        )}
-
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 justify-self-end">
           <button
             type="button"
             onClick={onToggleDemo}

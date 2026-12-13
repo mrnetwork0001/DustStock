@@ -117,7 +117,6 @@ export default function HomePage() {
   return (
     <div id="top" className="flex min-h-screen flex-col">
       <Header
-        marketStatus={stocks?.marketStatus ?? null}
         demoMode={demoMode}
         locked={locked}
         onToggleDemo={() => setDemoMode((v) => !v)}
