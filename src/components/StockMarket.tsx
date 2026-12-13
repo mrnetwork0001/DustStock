@@ -3,19 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
-import {
-  AlertCircle,
-  Check,
-  CheckCircle2,
-  ExternalLink,
-  Link2,
-  Loader2,
-  RefreshCw,
-  TrendingDown,
-  TrendingUp,
-  Wallet,
-  X,
-} from "lucide-react";
+import { Copy, ExternalLink, RefreshCw, X } from "lucide-react";
 import type { StockMarketItem, StocksResponse } from "@/lib/types";
 import { CoinGeckoAttribution } from "./Attribution";
 import { MarketStatusPill } from "./MarketStatusPill";
@@ -36,6 +24,16 @@ import {
   requestSwap,
   solscanTxUrl,
 } from "./swap";
+import { Crossfade } from "./app/Crossfade";
+import { Sparkline } from "./app/Sparkline";
+import {
+  CheckMark,
+  Spinner,
+  StatusGlyph,
+  trackSpotlight,
+  usePriceFlash,
+} from "./app/visuals";
+import "./app/app-motion.css";
 
 interface StockMarketProps {
   stocks: StocksResponse;
@@ -89,44 +87,47 @@ export function StockMarket({
   const assets = stocks.assets.filter((a) => a.category !== "Stablecoin");
 
   return (
-    <section id="market" aria-labelledby="market-title" className="mt-14">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <MarketStatusPill status={stocks.marketStatus} />
+    <section id="market" aria-labelledby="market-title" className="mt-16 sm:mt-20">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="min-w-0">
+          <span className="label-mono">The market</span>
           <h2
             id="market-title"
-            className="mt-2 text-2xl font-bold tracking-tight text-zinc-950"
+            className="mt-3 font-display text-3xl leading-[1.08] tracking-tight text-bone sm:text-4xl"
           >
-            Stocks &amp; gold, open 24/7
+            Stocks &amp; gold, <em className="italic text-lime">open 24/7</em>
           </h2>
-          <p className="mt-1 max-w-xl text-sm text-zinc-500">
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-mute">
             {stocks.marketStatus.sublabel}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <CoinGeckoAttribution />
-          <button
-            type="button"
-            onClick={() => void onRefresh()}
-            disabled={refreshing}
-            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`h-3 w-3 ${refreshing ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            {lastUpdated ? `Updated ${formatTime(lastUpdated)}` : "Refresh"}
-            <span className="sr-only"> - refresh prices</span>
-          </button>
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <MarketStatusPill status={stocks.marketStatus} />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <CoinGeckoAttribution />
+            <button
+              type="button"
+              onClick={() => void onRefresh()}
+              disabled={refreshing}
+              className="btn-ghost btn-sm min-h-10"
+            >
+              <RefreshCw
+                className={`h-3 w-3 ${refreshing ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              {lastUpdated ? `Updated ${formatTime(lastUpdated)}` : "Refresh"}
+              <span className="sr-only"> - refresh prices</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {assets.length === 0 ? (
-        <div className="mt-5 rounded-2xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-600">
+        <div className="panel mt-6 p-8 text-center text-sm text-mute">
           No stocks to show right now.
         </div>
       ) : (
-        <div className="mt-5 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {assets.map((asset) => (
             <StockCard
               key={asset.symbol}
@@ -151,43 +152,6 @@ export function StockMarket({
 }
 
 /* ------------------------------------------------------------------ card */
-
-function Sparkline({ points, up }: { points: number[]; up: boolean }) {
-  const clean = points.filter((p) => Number.isFinite(p));
-  if (clean.length < 2) return null;
-  const w = 96;
-  const h = 32;
-  const pad = 2;
-  const min = Math.min(...clean);
-  const max = Math.max(...clean);
-  const span = max - min || 1;
-  const coords = clean
-    .map((p, i) => {
-      const x = pad + (i / (clean.length - 1)) * (w - pad * 2);
-      const y = pad + (1 - (p - min) / span) * (h - pad * 2);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(" ");
-  return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      width={w}
-      height={h}
-      role="img"
-      aria-label={`Price trend over the past week: ${up ? "up" : "down"}`}
-      className="shrink-0"
-    >
-      <polyline
-        points={coords}
-        fill="none"
-        stroke={up ? "#059669" : "#e11d48"}
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function premiumLine(asset: StockMarketItem): string | null {
   if (asset.premiumPct == null) return null;
@@ -269,85 +233,95 @@ function StockCard({
     spark && spark.length > 1 ? spark[spark.length - 1] >= spark[0] : up;
   const canBuy = solPriceUsd != null && solPriceUsd > 0;
 
+  // Visual only: flashes the price when a refresh brings a different real price.
+  const priceFlash = usePriceFlash(asset.priceUsd);
+
   return (
-    <article className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-300">
+    <article
+      onPointerMove={trackSpotlight}
+      className="panel spotlight rise-in flex min-w-0 flex-col p-5"
+    >
       <div className="flex items-start gap-3">
         <TokenLogo
           src={asset.iconUrl}
           symbol={asset.symbol}
-          size={40}
+          size={44}
           accentColor={asset.accentColor}
         />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-base font-bold leading-tight text-zinc-950">
+          <h3 className="truncate font-display text-xl leading-tight text-bone">
             {asset.name}
           </h3>
-          <p className="mt-0.5 text-xs text-zinc-500">
+          <p className="mt-1 font-mono text-[11px] tracking-[0.08em] text-mute">
             {asset.symbol}
             <span aria-hidden="true"> · </span>
             <span>{asset.category}</span>
           </p>
         </div>
-        <div className="tabular shrink-0 text-right">
+        <div className="num shrink-0 text-right">
           {asset.priceUsd != null ? (
-            <div className="text-lg font-bold leading-tight text-zinc-950">
+            <div
+              key={priceFlash.key}
+              className={`text-lg leading-tight text-bone ${priceFlash.className}`}
+            >
               {formatUsd(asset.priceUsd)}
             </div>
           ) : (
-            <div className="text-sm font-medium text-zinc-400">
+            <div className="font-sans text-sm font-medium text-faint">
               Price unavailable
             </div>
           )}
           {asset.change24h != null ? (
             <div
-              className={`mt-0.5 inline-flex items-center gap-1 text-xs font-semibold ${
-                up ? "text-emerald-600" : "text-rose-600"
+              className={`mt-1 inline-flex items-center gap-1.5 text-xs ${
+                up ? "text-up" : "text-down"
               }`}
             >
-              {up ? (
-                <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
               {formatPct(asset.change24h)}
-              <span className="font-normal text-zinc-400">today</span>
+              <span className="font-sans text-faint">today</span>
             </div>
           ) : (
             asset.priceUsd != null && (
-              <div className="mt-0.5 text-xs text-zinc-400">- today</div>
+              <div className="mt-1 text-xs text-faint">- today</div>
             )
           )}
         </div>
       </div>
 
-      <div className="mt-3 flex items-end justify-between gap-3">
-        <p className="text-xs leading-relaxed text-zinc-600">
+      <div className="mt-4 flex items-end justify-between gap-4">
+        <p className="text-xs leading-relaxed text-mute">
           {asset.description}
         </p>
         {spark && <Sparkline points={spark} up={sparkUp} />}
       </div>
 
       {(premium || liquidity) && (
-        <div className="mt-3 rounded-xl bg-zinc-50 px-3 py-2.5 text-xs leading-relaxed text-zinc-600">
-          <div className="font-semibold text-zinc-800">Before you buy</div>
-          {premium && <div className="tabular mt-0.5">{premium}</div>}
+        <div className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-mute">
+          <div className="label-mono">Before you buy</div>
+          {premium && <div className="tabular mt-1.5">{premium}</div>}
           {liquidity && (
             <div
-              className={`tabular mt-0.5 ${
-                liquidity.tone === "warn"
-                  ? "text-amber-700"
-                  : liquidity.tone === "good"
-                    ? "text-emerald-700"
-                    : ""
+              className={`tabular mt-1 flex items-start gap-2 ${
+                liquidity.tone === "warn" ? "text-warn" : ""
               }`}
             >
-              {liquidity.text}
+              <span
+                aria-hidden="true"
+                className={`mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full ${
+                  liquidity.tone === "warn"
+                    ? "bg-warn"
+                    : liquidity.tone === "good"
+                      ? "bg-lime"
+                      : "bg-faint"
+                }`}
+              />
+              <span>{liquidity.text}</span>
             </div>
           )}
         </div>
       )}
 
-      <div className="mt-4 flex items-center gap-2">
+      <div className="mt-5 flex items-center gap-2">
         <button
           type="button"
           onClick={onToggleBuy}
@@ -355,7 +329,7 @@ function StockCard({
           aria-expanded={buyOpen}
           aria-controls={panelId}
           aria-label={`Buy ${asset.symbol}`}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-500"
+          className={`${buyOpen ? "btn-ghost" : "btn-primary"} btn-sm min-h-11 min-w-0 flex-1`}
         >
           {buyOpen ? "Close" : "Buy"}
         </button>
@@ -363,19 +337,22 @@ function StockCard({
           type="button"
           onClick={share}
           aria-label={`Share ${asset.symbol}: copy a link anyone can use to buy this in one click`}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50"
+          className="btn-ghost btn-sm min-h-11 min-w-0 flex-1"
         >
-          {copyState === "copied" ? (
-            <>
-              <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-              Link copied
-            </>
-          ) : (
-            <>
-              <Link2 className="h-4 w-4" aria-hidden="true" />
-              Share
-            </>
-          )}
+          <Crossfade as="span" id={copyState === "copied" ? "copied" : "share"}>
+            {copyState === "copied" ? (
+              <span className="inline-flex items-center gap-1.5">
+                <CheckMark className="h-4 w-4 text-lime" />
+                Link copied
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5">
+                <Copy className="h-4 w-4" aria-hidden="true" />
+                Share
+              </span>
+            )}
+          </Crossfade>
+          {copyState === "copied" && <span aria-hidden="true" className="ds-underline" />}
         </button>
       </div>
       <span aria-live="polite" className="sr-only">
@@ -383,13 +360,13 @@ function StockCard({
       </span>
 
       {!canBuy && (
-        <p className="mt-2 text-xs text-amber-700">
+        <p className="mt-3 text-xs leading-relaxed text-warn">
           Buying is paused: we can&apos;t get the live price of SOL right now,
           so we can&apos;t work out how much you&apos;d pay.
         </p>
       )}
 
-      <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
+      <p className="mt-3 text-[11px] leading-relaxed text-faint">
         {copyState === "failed"
           ? "Couldn't copy the link - open the preview and copy it from there. "
           : "Share: a link anyone can use to buy this in one click. "}
@@ -398,7 +375,7 @@ function StockCard({
             href={previewHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 font-semibold text-emerald-700 hover:underline"
+            className="-my-3 inline-flex items-center gap-0.5 py-3 font-semibold text-mute underline-offset-4 hover:text-lime hover:underline"
           >
             preview
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -422,6 +399,7 @@ function StockCard({
     </article>
   );
 }
+
 
 /* ------------------------------------------------------------- buy panel */
 
@@ -634,17 +612,23 @@ function BuyPanel({
       : null;
   const poorValue = outUsd != null && valid && outUsd < usd * MIN_VALUE_KEPT;
 
-  const chip = (active: boolean) =>
-    `rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
+  const chip = (active: boolean, numeric = true) =>
+    `ds-press ${numeric ? "num" : "font-semibold"} inline-flex min-h-10 items-center rounded-full border px-4 text-sm disabled:cursor-not-allowed disabled:opacity-60 ${
       active
-        ? "border-zinc-950 bg-zinc-950 text-white"
-        : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-300"
+        ? "border-lime bg-lime/10 text-lime"
+        : "border-line bg-panel text-bone hover:border-faint"
     }`;
 
+  // Visual only: which message block is showing, for the cross-fade.
+  const outcomeView =
+    buy.stage === "done" || buy.stage === "unconfirmed" || buy.stage === "error"
+      ? buy.stage
+      : "none";
+
   return (
-    <div className="fade-in mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
-      <div className="flex items-center justify-between">
-        <div className="text-sm font-semibold text-zinc-900">
+    <div className="ds-open mt-5 rounded-[var(--radius-tile)] border border-line bg-ink p-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="font-display text-lg leading-tight text-bone">
           How much {asset.symbol}?
         </div>
         <button
@@ -652,13 +636,13 @@ function BuyPanel({
           onClick={onClose}
           disabled={busy}
           aria-label="Close buy panel"
-          className="rounded-full p-1 text-zinc-500 hover:bg-zinc-200"
+          className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-mute transition-colors hover:bg-panel-2 hover:text-bone disabled:cursor-not-allowed disabled:opacity-40"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      <fieldset disabled={busy} className="mt-2.5">
+      <fieldset disabled={busy} className="mt-3 min-w-0">
         <legend className="sr-only">Amount in US dollars</legend>
         <div className="flex flex-wrap items-center gap-2">
           {PRESETS.map((p) => (
@@ -676,18 +660,18 @@ function BuyPanel({
             type="button"
             aria-pressed={choice === "custom"}
             onClick={() => setChoice("custom")}
-            className={chip(choice === "custom")}
+            className={chip(choice === "custom", false)}
           >
             Other
           </button>
         </div>
         {choice === "custom" && (
-          <div className="mt-2.5">
-            <label htmlFor={customId} className="text-xs font-medium text-zinc-600">
+          <div className="ds-fade-in mt-3">
+            <label htmlFor={customId} className="text-xs font-medium text-mute">
               Amount in dollars (${MIN_USD}–${MAX_USD.toLocaleString("en-US")})
             </label>
-            <div className="mt-1 flex items-center rounded-xl border border-zinc-300 bg-white px-3 focus-within:border-emerald-600">
-              <span className="text-sm text-zinc-500" aria-hidden="true">$</span>
+            <div className="mt-1.5 flex items-center rounded-[var(--radius-tile)] border border-line bg-panel px-3.5 transition-colors focus-within:border-lime focus-within:ring-2 focus-within:ring-lime/25">
+              <span className="num text-sm text-mute" aria-hidden="true">$</span>
               <input
                 id={customId}
                 type="number"
@@ -698,14 +682,14 @@ function BuyPanel({
                 value={custom}
                 onChange={(e) => setCustom(e.target.value)}
                 placeholder="15"
-                className="w-full bg-transparent px-1.5 py-2 text-sm text-zinc-900 outline-none"
+                className="num h-11 w-full bg-transparent px-2 text-base text-bone placeholder:text-faint focus-visible:outline-none!"
               />
             </div>
           </div>
         )}
       </fieldset>
 
-      <div aria-live="polite" className="tabular mt-3 space-y-1 text-xs text-zinc-600">
+      <div aria-live="polite" className="tabular mt-4 text-xs leading-relaxed text-mute">
         {!valid ? (
           <p>
             {choice === "custom" && custom !== ""
@@ -714,15 +698,20 @@ function BuyPanel({
           </p>
         ) : (
           <>
-            <div className="flex justify-between gap-3">
-              <span>You pay</span>
-              <span className="font-semibold text-zinc-900">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line py-2.5">
+              <span className="label-mono shrink-0">You pay</span>
+              <span className="num ml-auto text-right text-sm text-bone">
                 {formatAmount(sol)} SOL (about {formatUsd(usd)})
               </span>
             </div>
-            <div className="flex justify-between gap-3">
-              <span>You get</span>
-              <span className="font-semibold text-zinc-900">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-y border-line py-2.5">
+              <span className="label-mono shrink-0">You get</span>
+              <span
+                key={quote.status}
+                className={`ds-fade-in num ml-auto text-right text-sm ${
+                  quote.status === "ok" ? "text-lime" : "text-bone"
+                }`}
+              >
                 {quote.status === "ok" ? (
                   `about ${formatAmount(quote.out * multiplier)} ${asset.symbol}${
                     outUsd != null ? ` · ≈ ${formatUsd(outUsd)}` : ""
@@ -732,60 +721,62 @@ function BuyPanel({
                 ) : quote.status === "error" ? (
                   "-"
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 font-normal text-zinc-500">
-                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 font-sans text-mute">
+                    <Spinner className="h-3 w-3" />
                     Checking…
                   </span>
                 )}
               </span>
             </div>
-            {quote.status === "noroute" && (
-              <p className="text-amber-700">
-                {asset.symbol} can&apos;t be bought for this amount right now.
-                Try a different amount or come back later.
-              </p>
-            )}
-            {quote.status === "error" && (
-              <p className="text-amber-700">
-                {quote.message}{" "}
-                <button
-                  type="button"
-                  onClick={() => setRetry((n) => n + 1)}
-                  className="font-semibold underline underline-offset-2"
-                >
-                  Try again
-                </button>
-              </p>
-            )}
-            {quote.status === "ok" && outUsd == null && (
-              <p className="text-amber-700">
-                We can&apos;t show what you&apos;d get in dollars right now
-                because {asset.symbol}&apos;s price is unavailable.
-              </p>
-            )}
-            {poorValue && outUsd != null && (
-              <p className="font-medium text-amber-700">
-                You&apos;d get about {formatUsd(outUsd)} of {asset.symbol} for{" "}
-                {formatUsd(usd)} right now. A smaller amount may get a better
-                price.
-              </p>
-            )}
-            {quote.status === "ok" && (
-              <p className="text-zinc-500">
-                The SOL amount is exactly what you&apos;re charged; the dollar
-                figures are approximate. There is also a small network fee,
-                and the first time you receive {asset.symbol} the network
-                charges a small one-time account deposit (about 0.002 SOL).
-              </p>
-            )}
+            <div className="mt-2.5 space-y-1.5">
+              {quote.status === "noroute" && (
+                <p className="text-warn">
+                  {asset.symbol} can&apos;t be bought for this amount right now.
+                  Try a different amount or come back later.
+                </p>
+              )}
+              {quote.status === "error" && (
+                <p className="text-warn">
+                  {quote.message}{" "}
+                  <button
+                    type="button"
+                    onClick={() => setRetry((n) => n + 1)}
+                    className="-my-3 py-3 font-semibold underline underline-offset-2"
+                  >
+                    Try again
+                  </button>
+                </p>
+              )}
+              {quote.status === "ok" && outUsd == null && (
+                <p className="text-warn">
+                  We can&apos;t show what you&apos;d get in dollars right now
+                  because {asset.symbol}&apos;s price is unavailable.
+                </p>
+              )}
+              {poorValue && outUsd != null && (
+                <p className="font-medium text-warn">
+                  You&apos;d get about {formatUsd(outUsd)} of {asset.symbol} for{" "}
+                  {formatUsd(usd)} right now. A smaller amount may get a better
+                  price.
+                </p>
+              )}
+              {quote.status === "ok" && (
+                <p className="text-faint">
+                  The SOL amount is exactly what you&apos;re charged; the dollar
+                  figures are approximate. There is also a small network fee,
+                  and the first time you receive {asset.symbol} the network
+                  charges a small one-time account deposit (about 0.002 SOL).
+                </p>
+              )}
+            </div>
           </>
         )}
       </div>
 
-      <div className="mt-3">
+      <div className="mt-4">
         {demoMode ? (
-          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-            <strong>Demo preview:</strong> this is what you&apos;d get at
+          <p className="rounded-[var(--radius-tile)] border border-dust/45 bg-dust/5 px-3.5 py-3 text-xs leading-relaxed text-bone">
+            <strong className="text-dust">Demo preview:</strong> this is what you&apos;d get at
             today&apos;s price. No transaction was sent. Connect a wallet to
             buy for real.
           </p>
@@ -793,9 +784,8 @@ function BuyPanel({
           <button
             type="button"
             onClick={() => openWalletModal(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800"
+            className={BUY_CTA_CLASS}
           >
-            <Wallet className="h-4 w-4" aria-hidden="true" />
             Connect wallet to buy
           </button>
         ) : buy.stage === "done" ? null : (
@@ -808,67 +798,75 @@ function BuyPanel({
               quote.status !== "ok" ||
               quote.lamports !== lamports
             }
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className={BUY_CTA_CLASS}
           >
-            {buy.stage === "preparing" ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Getting it ready…
-              </>
-            ) : buy.stage === "approve" ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Approve in your wallet…
-              </>
-            ) : buy.stage === "confirming" ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Finishing up…
-              </>
-            ) : (
-              <>
-                Buy {valid ? `about ${formatUsd(usd)}` : ""} of {asset.symbol}
-              </>
-            )}
+            <Crossfade as="span" id={busy ? buy.stage : "label"}>
+              {buy.stage === "preparing" ? (
+                <span className="inline-flex items-center justify-center gap-2">
+                  <Spinner className="h-4 w-4" />
+                  Getting it ready…
+                </span>
+              ) : buy.stage === "approve" ? (
+                <span className="inline-flex items-center justify-center gap-2">
+                  <Spinner className="h-4 w-4" />
+                  Approve in your wallet…
+                </span>
+              ) : buy.stage === "confirming" ? (
+                <span className="inline-flex items-center justify-center gap-2">
+                  <Spinner className="h-4 w-4" />
+                  Finishing up…
+                </span>
+              ) : (
+                <span>
+                  Buy {valid ? `about ${formatUsd(usd)}` : ""} of {asset.symbol}
+                </span>
+              )}
+            </Crossfade>
           </button>
         )}
 
         <div aria-live="polite">
-          {buy.stage === "done" && (
-            <div className="flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2.5 text-xs text-emerald-900">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
-                Done - you bought
-                {buy.out != null
-                  ? ` about ${formatAmount(buy.out)} ${asset.symbol}`
-                  : ` ${asset.symbol}`}
-                .{" "}
-                <ReceiptLink signature={buy.signature} />
-              </span>
-            </div>
-          )}
-          {buy.stage === "unconfirmed" && (
-            <div className="mt-2 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
-                {buy.message} <ReceiptLink signature={buy.signature} />
-              </span>
-            </div>
-          )}
-          {buy.stage === "error" && (
-            <div className="mt-2 flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2.5 text-xs text-rose-800">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
-                {buy.message}{" "}
-                {buy.signature && <ReceiptLink signature={buy.signature} />}
-              </span>
-            </div>
-          )}
+          <Crossfade id={outcomeView}>
+            {buy.stage === "done" && (
+              <div className="ds-land ds-ring flex items-start gap-2.5 rounded-[var(--radius-tile)] border border-lime/50 bg-lime/10 px-3.5 py-3 text-xs leading-relaxed text-bone">
+                <StatusGlyph kind="done" className="mt-0.5 h-4 w-4 text-lime" />
+                <span>
+                  Done - you bought
+                  {buy.out != null
+                    ? ` about ${formatAmount(buy.out)} ${asset.symbol}`
+                    : ` ${asset.symbol}`}
+                  .{" "}
+                  <ReceiptLink signature={buy.signature} />
+                </span>
+              </div>
+            )}
+            {buy.stage === "unconfirmed" && (
+              <div className="mt-2.5 flex items-start gap-2.5 rounded-[var(--radius-tile)] border border-warn/40 bg-warn/10 px-3.5 py-3 text-xs leading-relaxed text-bone">
+                <StatusGlyph kind="alert" className="mt-0.5 h-4 w-4 text-warn" />
+                <span>
+                  {buy.message} <ReceiptLink signature={buy.signature} />
+                </span>
+              </div>
+            )}
+            {buy.stage === "error" && (
+              <div className="mt-2.5 flex items-start gap-2.5 rounded-[var(--radius-tile)] border border-down/40 bg-down/10 px-3.5 py-3 text-xs leading-relaxed text-bone">
+                <StatusGlyph kind="alert" className="mt-0.5 h-4 w-4 text-down" />
+                <span>
+                  {buy.message}{" "}
+                  {buy.signature && <ReceiptLink signature={buy.signature} />}
+                </span>
+              </div>
+            )}
+          </Crossfade>
         </div>
       </div>
     </div>
   );
 }
+
+/** The filled button of the buy panel. Wraps on narrow cards instead of overflowing. */
+const BUY_CTA_CLASS =
+  "btn-primary h-auto! min-h-12 w-full whitespace-normal! px-5! py-3! text-center leading-snug!";
 
 function ReceiptLink({ signature }: { signature: string }) {
   return (
@@ -876,7 +874,7 @@ function ReceiptLink({ signature }: { signature: string }) {
       href={solscanTxUrl(signature)}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-0.5 font-semibold underline underline-offset-2"
+      className="-my-3 inline-flex items-center gap-0.5 py-3 font-semibold text-lime underline underline-offset-4"
     >
       View receipt
       <ExternalLink className="h-3 w-3" aria-hidden="true" />
