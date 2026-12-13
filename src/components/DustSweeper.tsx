@@ -10,22 +10,7 @@ import {
 } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
-import {
-  AlertCircle,
-  Ban,
-  CheckCircle2,
-  ChevronDown,
-  CircleDashed,
-  ExternalLink,
-  FlaskConical,
-  Info,
-  Loader2,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-  Wallet,
-  XCircle,
-} from "lucide-react";
+import { ChevronDown, ExternalLink, RefreshCw } from "lucide-react";
 import type {
   ApiError,
   DustResponse,
@@ -37,6 +22,16 @@ import { CoinGeckoAttribution } from "./Attribution";
 import { TokenLogo } from "./TokenLogo";
 import { formatAmount, formatPct, formatUsd, rawToNumber } from "./format";
 import { executeSwap, requestSwap, solscanTxUrl } from "./swap";
+import { AnimatedNumber, type NumberMemory } from "./app/AnimatedNumber";
+import { Crossfade } from "./app/Crossfade";
+import {
+  CheckMark,
+  SandField,
+  Spinner,
+  StatusGlyph,
+  SweepLane,
+} from "./app/visuals";
+import "./app/app-motion.css";
 
 interface DustSweeperProps {
   demoMode: boolean;
@@ -133,12 +128,10 @@ function quoteKey(token: ScannedDustToken, targetMint: string) {
 }
 
 function ChangeBadge({ value }: { value: number | null }) {
-  if (value == null) return <span className="text-xs text-zinc-400">-</span>;
+  if (value == null) return <span className="text-xs text-faint">-</span>;
   return (
     <span
-      className={`text-xs font-medium ${
-        value >= 0 ? "text-emerald-600" : "text-rose-600"
-      }`}
+      className={`text-xs ${value >= 0 ? "text-up" : "text-down"}`}
     >
       {formatPct(value, 1)}
       <span className="sr-only"> in the last 24 hours</span>
@@ -196,6 +189,8 @@ export function DustSweeper({
   /** Coins confirmed sold in this session - never auto-ticked if a lagging scan still lists them. */
   const recentlySold = useRef(new Set<string>());
   const rescanTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Display only: the last previewed amount shown, so the count-up runs between real values. */
+  const amountMemory = useRef<NumberMemory | null>(null);
 
   useEffect(() => {
     onBusyChange?.(sweeping);
@@ -743,24 +738,21 @@ export function DustSweeper({
   })();
 
   const header = (
-    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-      <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Leftover coin sweeper
-          </span>
+    <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="label-mono">Leftover coin sweeper</span>
           {demoMode && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
-              <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="rounded-md border border-dust/50 px-2 py-1 font-mono text-[11px] leading-snug tracking-wide text-dust">
               Demo wallet - real tokens, live prices, pretend balances
             </span>
           )}
         </div>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight text-zinc-950">
-          Turn forgotten coins into something you want to own
+        <h2 className="mt-3 font-display text-3xl leading-[1.08] tracking-tight text-bone sm:text-4xl">
+          Turn <em className="italic text-dust">forgotten coins</em> into
+          something you want to own
         </h2>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-2 text-sm leading-relaxed text-mute">
           We look up what every small leftover in your wallet is worth today.{" "}
           <CoinGeckoAttribution />
         </p>
@@ -771,7 +763,7 @@ export function DustSweeper({
           type="button"
           onClick={() => void scan()}
           disabled={loading || sweeping}
-          className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+          className="btn-ghost btn-sm min-h-10 shrink-0 self-start"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -787,55 +779,75 @@ export function DustSweeper({
 
   if (!activeAddress) {
     body = (
-      <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 p-8 text-center">
-        <Wallet className="mx-auto h-6 w-6 text-zinc-400" aria-hidden="true" />
-        <p className="mx-auto mt-2 max-w-md text-sm font-medium text-zinc-700">
-          Connect your wallet to see your leftover coins - or look around with
-          the demo wallet first. Nothing is sent in the demo.
-        </p>
-        <div className="mt-4 flex flex-col items-center justify-center gap-2 sm:flex-row">
-          <button
-            type="button"
-            onClick={() => openWalletModal(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800"
-          >
-            <Wallet className="h-4 w-4" aria-hidden="true" />
-            Connect wallet
-          </button>
-          <button
-            type="button"
-            onClick={onEnableDemo}
-            className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-100"
-          >
-            <FlaskConical className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-            Try the demo wallet
-          </button>
+      <div className="ds-connect panel-inset relative mt-7 overflow-hidden border border-line px-5 py-10 text-center sm:py-14">
+        <SandField toX={43} toY={72} />
+        <div className="relative">
+          <p className="mx-auto max-w-md text-base leading-relaxed text-bone">
+            Connect your wallet to see your leftover coins - or look around with
+            the demo wallet first. Nothing is sent in the demo.
+          </p>
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => openWalletModal(true)}
+              className="btn-primary w-full sm:w-auto"
+            >
+              Connect wallet
+            </button>
+            <button
+              type="button"
+              onClick={onEnableDemo}
+              className="btn-ghost w-full bg-panel! sm:w-auto"
+            >
+              Try the demo wallet
+            </button>
+          </div>
         </div>
       </div>
     );
   } else if (loading && !dust) {
     body = (
-      <div
-        role="status"
-        className="mt-6 flex items-center justify-center gap-2 py-12 text-sm text-zinc-500"
-      >
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-        Looking through {demoMode ? "the demo" : "your"} wallet and checking
-        today&apos;s prices…
+      <div className="mt-7">
+        <div role="status" className="flex items-center gap-2.5 text-sm text-mute">
+          <Spinner className="h-4 w-4 text-dust" />
+          <span>
+            Looking through {demoMode ? "the demo" : "your"} wallet and checking
+            today&apos;s prices…
+          </span>
+        </div>
+        <div aria-hidden="true" className="mt-5 grid gap-6 lg:grid-cols-5">
+          <div className="space-y-2 lg:col-span-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex items-center gap-3 rounded-[var(--radius-tile)] border border-line px-4 py-3"
+              >
+                <div className="ds-skel h-5 w-5 rounded-md" />
+                <div className="ds-skel h-9 w-9 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <div className="ds-skel h-3.5 w-24 rounded" />
+                  <div className="ds-skel h-3 w-36 rounded" />
+                </div>
+                <div className="ds-skel h-4 w-14 rounded" />
+              </div>
+            ))}
+          </div>
+          <div className="ds-skel hidden min-h-56 rounded-[var(--radius-panel)] lg:col-span-2 lg:block" />
+        </div>
       </div>
     );
   } else if (scanError && !dust) {
     body = (
       <div
         role="alert"
-        className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-8 text-center"
+        className="panel-inset mt-7 border border-line px-5 py-10 text-center"
       >
-        <AlertCircle className="mx-auto h-6 w-6 text-amber-600" aria-hidden="true" />
-        <p className="mt-2 text-sm font-medium text-zinc-800">{scanError}</p>
+        <StatusGlyph kind="alert" className="mx-auto h-6 w-6 text-warn" />
+        <p className="mx-auto mt-3 max-w-md text-sm font-medium text-bone">{scanError}</p>
         <button
           type="button"
           onClick={() => void scan()}
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800"
+          className="btn-ghost btn-sm mt-5 min-h-10"
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           Try again
@@ -861,14 +873,32 @@ export function DustSweeper({
     const previewReady = count > 0 && preview.pending === 0;
     const canAct = !sweeping && count > 0 && target != null && previewReady && preview.ok > 0;
 
+    // Visual only: which of the four preview states is on screen, for the cross-fade.
+    const previewView =
+      count === 0 || !target
+        ? "empty"
+        : preview.pending > 0
+          ? "pending"
+          : preview.ok > 0
+            ? "ok"
+            : "none";
+    // Visual only: the step and target logo shown in the progress lane.
+    const activeStep =
+      run && runSummary && !run.finished && runSummary.activeIndex >= 0
+        ? run.steps[runSummary.activeIndex]
+        : null;
+    const runTarget = run
+      ? assets.find((a) => a.symbol === run.targetSymbol) ?? null
+      : null;
+
     body = (
       <>
         {!dust.pricingAvailable && (
           <div
             role="status"
-            className="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            className="mt-6 flex items-start gap-2.5 rounded-[var(--radius-tile)] border border-warn/40 bg-warn/10 px-4 py-3 text-sm text-bone"
           >
-            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <StatusGlyph kind="info" className="mt-0.5 h-4 w-4 text-warn" />
             <span>
               {dust.pricingMessage ||
                 "Live prices are unavailable right now, so we can't tell what these coins are worth."}
@@ -876,16 +906,19 @@ export function DustSweeper({
           </div>
         )}
         {scanError && (
-          <div role="alert" className="mt-5 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <div
+            role="alert"
+            className="mt-6 rounded-[var(--radius-tile)] border border-down/40 bg-down/10 px-4 py-3 text-sm text-bone"
+          >
             {scanError}
           </div>
         )}
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-5">
+        <div className="mt-7 grid items-start gap-6 lg:grid-cols-5">
           {/* ------------------------------------------------ token list */}
-          <div className="space-y-3 lg:col-span-3">
+          <div className="min-w-0 space-y-3 lg:col-span-3">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-zinc-900">
+              <h3 className="label-mono">
                 Leftover coins you can convert ({sweepable.length})
               </h3>
               {sweepable.length > 0 && (
@@ -893,7 +926,7 @@ export function DustSweeper({
                   type="button"
                   disabled={sweeping}
                   onClick={() => (allSelected ? setSelected([]) : selectAll())}
-                  className="rounded-md text-xs font-semibold text-emerald-700 hover:underline disabled:opacity-50"
+                  className="-mr-2 inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-md px-2 text-xs font-semibold text-lime underline-offset-4 hover:underline disabled:text-faint disabled:no-underline"
                 >
                   {allSelected ? "Select none" : "Select all"}
                 </button>
@@ -901,57 +934,69 @@ export function DustSweeper({
             </div>
 
             {sweepable.length === 0 ? (
-              <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-600">
+              <div className="panel-inset border border-line p-6 text-sm leading-relaxed text-mute">
                 {dust.pricingAvailable
                   ? "Nothing to tidy up - we didn't find any small leftover coins that can be sold in this wallet."
                   : "We can't tell which coins can be converted until prices are back."}
               </div>
             ) : (
-              <ul className="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-200">
-                {sweepable.map((t) => {
+              <ul className="space-y-2">
+                {sweepable.map((t, index) => {
                   const q = quoteFor(t);
                   const blocked = q.status === "noroute" || q.status === "impact";
                   const value = assessQuote(t, q, target);
                   const checked = selected.includes(t.mint);
                   return (
-                    <li key={t.mint}>
+                    <li
+                      key={t.mint}
+                      className="rise-in"
+                      style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
+                    >
                       <label
-                        className={`flex items-center gap-3 px-3.5 py-3 sm:px-4 ${
+                        data-picked={checked}
+                        className={`ds-row relative flex min-h-16 items-center gap-3 rounded-[var(--radius-tile)] border px-3.5 py-3 sm:px-4 ${
+                          checked
+                            ? "border-dust/35 bg-panel-2"
+                            : "border-line bg-transparent"
+                        } ${
                           blocked || sweeping
                             ? "cursor-not-allowed"
-                            : "cursor-pointer hover:bg-zinc-50"
-                        } ${blocked ? "bg-zinc-50/70" : ""}`}
+                            : "cursor-pointer hover:border-faint"
+                        } ${blocked ? "opacity-50" : ""} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lime`}
                       >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          disabled={blocked || sweeping}
-                          onChange={() => toggle(t.mint)}
-                          className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-emerald-600"
-                        />
+                        <span className="relative flex h-5 w-5 shrink-0 items-center justify-center">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={blocked || sweeping}
+                            onChange={() => toggle(t.mint)}
+                            className="peer absolute inset-0 h-5 w-5 cursor-[inherit] appearance-none rounded-md border border-faint bg-ink transition-colors checked:border-dust checked:bg-dust disabled:border-line focus-visible:outline-none!"
+                          />
+                          <CheckMark className="ds-tick pointer-events-none relative h-3.5 w-3.5 text-ink" />
+                        </span>
                         <TokenLogo src={t.imageUrl} symbol={t.symbol} size={36} />
-                        <div className={`min-w-0 flex-1 ${blocked ? "opacity-60" : ""}`}>
+                        <div className="min-w-0 flex-1">
                           <div className="flex items-baseline gap-2">
-                            <span className="truncate text-sm font-semibold text-zinc-900">
+                            <span className="truncate text-sm font-bold text-bone">
                               {t.symbol}
                             </span>
-                            <span className="truncate text-xs text-zinc-500">
+                            <span className="truncate text-xs text-mute">
                               {t.name}
                             </span>
                           </div>
-                          <div className="tabular text-xs text-zinc-500">
+                          <div className="num mt-0.5 text-xs text-mute">
                             {q.status === "impact" ? (
-                              <span className="font-medium text-amber-700">
+                              <span className="font-sans">
                                 Too little available to sell this at a fair
                                 price
                               </span>
                             ) : blocked ? (
-                              <span className="font-medium text-amber-700">
+                              <span className="font-sans">
                                 Can&apos;t be traded
                                 {target ? ` for ${target.symbol}` : ""} right now
                               </span>
                             ) : value.low && value.outUsd != null ? (
-                              <span className="font-medium text-amber-700">
+                              <span className="font-sans font-medium text-warn">
                                 You&apos;d only get about{" "}
                                 {formatUsd(value.outUsd)} for this{" "}
                                 {formatUsd(t.valueUsd)} coin right now
@@ -962,8 +1007,8 @@ export function DustSweeper({
                             )}
                           </div>
                         </div>
-                        <div className="tabular shrink-0 text-right">
-                          <div className="text-sm font-semibold text-zinc-900">
+                        <div className="num shrink-0 text-right">
+                          <div className={`text-sm ${checked ? "text-dust" : "text-bone"}`}>
                             {t.priceUsd != null ? formatUsd(t.valueUsd) : "-"}
                           </div>
                           <ChangeBadge value={t.change24h} />
@@ -976,8 +1021,8 @@ export function DustSweeper({
             )}
 
             {coreCount > 0 && (
-              <p className="flex items-start gap-2 text-xs text-zinc-500">
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+              <p className="flex items-start gap-2.5 pt-1 text-xs leading-relaxed text-mute">
+                <span aria-hidden="true" className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-lime" />
                 <span>
                   Your {coreCount} larger {coreCount === 1 ? "holding is" : "holdings are"}{" "}
                   left untouched - only small leftovers are listed here.
@@ -986,34 +1031,39 @@ export function DustSweeper({
             )}
 
             {dust.pricingAvailable && dead.length > 0 && (
-              <details className="group rounded-2xl border border-zinc-200 bg-zinc-50">
-                <summary className="flex list-none items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs font-semibold text-zinc-700 [&::-webkit-details-marker]:hidden">
+              <details className="group rounded-[var(--radius-tile)] border border-line">
+                <summary className="flex min-h-11 list-none items-center justify-between gap-2 rounded-[var(--radius-tile)] px-4 py-2.5 text-xs font-semibold text-mute [&::-webkit-details-marker]:hidden">
                   <span>Can&apos;t be sold right now ({dead.length})</span>
                   <ChevronDown
-                    className="h-4 w-4 text-zinc-400 transition group-open:rotate-180"
+                    className="h-4 w-4 text-faint transition group-open:rotate-180"
                     aria-hidden="true"
                   />
                 </summary>
-                <ul className="divide-y divide-zinc-200/70 border-t border-zinc-200 px-4">
+                <ul className="divide-y divide-line border-t border-line px-4">
                   {dead.map((t) => (
-                    <li key={t.mint} className="flex items-center gap-3 py-2.5">
-                      <TokenLogo src={t.imageUrl} symbol={t.symbol} size={28} />
+                    <li key={t.mint} className="rise-in flex items-center gap-3 py-2.5">
+                      <TokenLogo
+                        src={t.imageUrl}
+                        symbol={t.symbol}
+                        size={28}
+                        className="opacity-50"
+                      />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-xs font-semibold text-zinc-800">
+                        <div className="truncate text-xs font-semibold text-mute">
                           {t.symbol}{" "}
-                          <span className="font-normal text-zinc-500">{t.name}</span>
+                          <span className="font-normal text-faint">{t.name}</span>
                         </div>
-                        <div className="text-xs text-zinc-500">
+                        <div className="text-xs text-faint">
                           {t.statusReason || "No buyers found for this coin right now."}
                         </div>
                       </div>
-                      <div className="tabular shrink-0 text-right text-xs text-zinc-500">
+                      <div className="num shrink-0 text-right text-xs text-faint">
                         {t.priceUsd != null ? formatUsd(t.valueUsd) : "-"}
                       </div>
                     </li>
                   ))}
                 </ul>
-                <p className="border-t border-zinc-200 px-4 py-2.5 text-xs text-zinc-500">
+                <p className="border-t border-line px-4 py-2.5 text-xs leading-relaxed text-faint">
                   We leave these alone so you don&apos;t pay a fee for a trade
                   that won&apos;t work.
                 </p>
@@ -1022,24 +1072,22 @@ export function DustSweeper({
           </div>
 
           {/* --------------------------------------------- target + CTA */}
-          <div className="flex flex-col rounded-2xl border border-zinc-200 bg-zinc-50 p-4 sm:p-5 lg:col-span-2">
-            <fieldset disabled={sweeping}>
-              <legend className="text-sm font-semibold text-zinc-900">
-                Convert them into
-              </legend>
+          <div className="flex min-w-0 flex-col rounded-[var(--radius-panel)] border border-line bg-ink p-4 sm:p-5 lg:col-span-2">
+            <fieldset disabled={sweeping} className="min-w-0">
+              <legend className="label-mono">Convert them into</legend>
               {assets.length === 0 ? (
-                <div className="mt-2 rounded-xl border border-zinc-200 bg-white p-4 text-xs text-zinc-500">
+                <div className="mt-3 rounded-[var(--radius-tile)] border border-line p-4 text-xs text-mute">
                   {stocksError ? (
                     "We couldn't load the list of stocks right now."
                   ) : (
                     <span className="inline-flex items-center gap-2">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      <Spinner className="h-3.5 w-3.5" />
                       Loading your options…
                     </span>
                   )}
                 </div>
               ) : (
-                <div role="radiogroup" aria-label="Convert them into" className="mt-2 grid grid-cols-2 gap-2">
+                <div role="radiogroup" aria-label="Convert them into" className="mt-3 grid grid-cols-1 gap-2 min-[440px]:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                   {assets.map((asset) => {
                     const active = asset.symbol === target?.symbol;
                     return (
@@ -1049,27 +1097,27 @@ export function DustSweeper({
                         role="radio"
                         aria-checked={active}
                         onClick={() => chooseTarget(asset.symbol)}
-                        className={`flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition ${
+                        className={`ds-press flex min-h-14 min-w-0 items-center gap-2.5 rounded-[var(--radius-tile)] border px-2.5 py-2 text-left disabled:cursor-not-allowed disabled:opacity-60 ${
                           active
-                            ? "border-emerald-600 bg-white ring-2 ring-emerald-600/25"
-                            : "border-zinc-200 bg-white hover:border-zinc-300"
+                            ? "border-lime bg-panel-2 ring-2 ring-lime/30"
+                            : "border-line bg-panel hover:border-faint"
                         }`}
                       >
                         <TokenLogo
                           src={asset.iconUrl}
                           symbol={asset.symbol}
-                          size={28}
+                          size={30}
                           accentColor={asset.accentColor}
                         />
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-bold text-zinc-900">
+                          <span className="block truncate text-sm font-bold text-bone">
                             {asset.category === "Stablecoin"
                               ? "US dollars"
                               : asset.category === "Commodity"
                                 ? "Gold fund"
                                 : asset.underlying}
                           </span>
-                          <span className="tabular block truncate text-[11px] text-zinc-500">
+                          <span className="num block truncate text-[11px] text-mute">
                             {asset.symbol} ·{" "}
                             {asset.priceUsd != null
                               ? formatUsd(asset.priceUsd)
@@ -1082,78 +1130,87 @@ export function DustSweeper({
                 </div>
               )}
               {target && (
-                <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+                <p className="mt-3 text-xs leading-relaxed text-mute">
                   {target.description}
                 </p>
               )}
             </fieldset>
 
             {/* live preview */}
-            <div
-              aria-live="polite"
-              className="mt-4 rounded-xl border border-zinc-200 bg-white p-4"
-            >
-              <div className="tabular flex items-center justify-between text-xs text-zinc-500">
+            <div aria-live="polite" className="mt-5 border-t border-line pt-4">
+              <div className="num flex items-center justify-between text-xs text-mute">
                 <span>
                   {count} {count === 1 ? "coin" : "coins"} selected
                 </span>
-                <span className="font-semibold text-zinc-900">
+                <span className="text-dust">
                   {count === 0
                     ? "-"
                     : `${selectedAllPriced ? "" : "at least "}${formatUsd(selectedValueUsd)}`}
                 </span>
               </div>
-              <div className="mt-3 border-t border-zinc-100 pt-3">
-                {count === 0 || !target ? (
-                  <p className="text-sm text-zinc-500">
-                    {target
-                      ? "Tick at least one coin to see what you'd get."
-                      : "Pick what to convert into once the list has loaded."}
-                  </p>
-                ) : preview.pending > 0 ? (
-                  <p className="flex items-center gap-2 text-sm text-zinc-600">
-                    <Loader2 className="h-4 w-4 animate-spin text-emerald-600" aria-hidden="true" />
-                    Checking what you&apos;d get…
-                  </p>
-                ) : preview.ok > 0 ? (
-                  <>
-                    <p className="text-xs text-zinc-500">You&apos;ll get about</p>
-                    <p className="tabular mt-0.5 flex items-center gap-2 text-xl font-bold text-emerald-700">
-                      <TokenLogo
-                        src={target.iconUrl}
-                        symbol={target.symbol}
-                        size={22}
-                        accentColor={target.accentColor}
-                      />
-                      {formatAmount(shownTotal)} {target.symbol}
-                      {preview.totalUsd != null && (
-                        <span className="text-sm font-semibold text-zinc-500">
-                          · ≈ {formatUsd(preview.totalUsd)}
+              <div className="mt-4">
+                <Crossfade id={previewView}>
+                  {count === 0 || !target ? (
+                    <p className="text-sm text-mute">
+                      {target
+                        ? "Tick at least one coin to see what you'd get."
+                        : "Pick what to convert into once the list has loaded."}
+                    </p>
+                  ) : preview.pending > 0 ? (
+                    <p className="flex items-center gap-2 text-sm text-mute">
+                      <Spinner className="h-4 w-4 text-lime" />
+                      Checking what you&apos;d get…
+                    </p>
+                  ) : preview.ok > 0 ? (
+                    <>
+                      <p className="label-mono">You&apos;ll get about</p>
+                      <p className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-lime">
+                        <TokenLogo
+                          src={target.iconUrl}
+                          symbol={target.symbol}
+                          size={28}
+                          accentColor={target.accentColor}
+                          className="self-center"
+                        />
+                        <AnimatedNumber
+                          value={shownTotal}
+                          format={formatAmount}
+                          memory={amountMemory}
+                          memoryKey={`${activeAddress}:${target.symbol}`}
+                          className="num text-4xl leading-none sm:text-[2.75rem]"
+                        />{" "}
+                        <span className="font-display text-2xl italic leading-none">
+                          {target.symbol}
                         </span>
-                      )}
-                    </p>
-                    {preview.totalUsd == null && (
-                      <p className="mt-1 text-xs text-amber-700">
-                        We can&apos;t show this in dollars right now because{" "}
-                        {target.symbol}&apos;s price is unavailable, so we
-                        can&apos;t compare it with what your coins are worth.
                       </p>
-                    )}
-                    <p className="mt-1 text-xs text-zinc-500">
-                      From a live trade preview; the final amount can move
-                      slightly. Each trade has a small network fee, and the
-                      first time you receive a given stock token the network
-                      also charges a small one-time account deposit (about
-                      0.002 SOL).
+                      {preview.totalUsd != null && (
+                        <p className="num mt-2 text-sm text-mute">
+                          ≈ {formatUsd(preview.totalUsd)}
+                        </p>
+                      )}
+                      {preview.totalUsd == null && (
+                        <p className="mt-2 text-xs leading-relaxed text-warn">
+                          We can&apos;t show this in dollars right now because{" "}
+                          {target.symbol}&apos;s price is unavailable, so we
+                          can&apos;t compare it with what your coins are worth.
+                        </p>
+                      )}
+                      <p className="mt-3 text-xs leading-relaxed text-faint">
+                        From a live trade preview; the final amount can move
+                        slightly. Each trade has a small network fee, and the
+                        first time you receive a given stock token the network
+                        also charges a small one-time account deposit (about
+                        0.002 SOL).
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-sm text-mute">
+                      We couldn&apos;t get a live preview right now.
                     </p>
-                  </>
-                ) : (
-                  <p className="text-sm text-zinc-600">
-                    We couldn&apos;t get a live preview right now.
-                  </p>
-                )}
+                  )}
+                </Crossfade>
                 {count > 0 && preview.pending === 0 && preview.errors > 0 && (
-                  <p className="mt-2 text-xs text-amber-700">
+                  <p className="mt-2 text-xs leading-relaxed text-warn">
                     {preview.ok > 0
                       ? `Preview unavailable for ${preview.errors} ${
                           preview.errors === 1 ? "coin" : "coins"
@@ -1162,14 +1219,14 @@ export function DustSweeper({
                     <button
                       type="button"
                       onClick={retryPreview}
-                      className="font-semibold underline underline-offset-2"
+                      className="-my-3 py-3 font-semibold underline underline-offset-2"
                     >
                       Try again
                     </button>
                   </p>
                 )}
                 {blockedCount > 0 && target && (
-                  <p className="mt-2 text-xs text-zinc-500">
+                  <p className="mt-2 text-xs leading-relaxed text-mute">
                     {blockedCount} {blockedCount === 1 ? "coin" : "coins"}{" "}
                     can&apos;t be traded for {target.symbol} at a fair price
                     right now, so we unticked{" "}
@@ -1178,7 +1235,7 @@ export function DustSweeper({
                   </p>
                 )}
                 {lowUnticked > 0 && (
-                  <p className="mt-2 text-xs text-amber-700">
+                  <p className="mt-2 text-xs leading-relaxed text-warn">
                     {lowUnticked} {lowUnticked === 1 ? "coin" : "coins"} would
                     sell for noticeably less than{" "}
                     {lowUnticked === 1 ? "it is" : "they are"} worth, so we
@@ -1191,13 +1248,13 @@ export function DustSweeper({
             </div>
 
             {/* CTA */}
-            <div className="mt-4">
+            <div className="mt-5">
               {demoMode ? (
                 <button
                   type="button"
                   disabled={!canAct}
                   onClick={showDemoPreview}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={CTA_CLASS}
                 >
                   Preview sweep (demo - nothing is sent)
                 </button>
@@ -1206,11 +1263,11 @@ export function DustSweeper({
                   type="button"
                   disabled={!canAct}
                   onClick={() => void runSweep()}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={CTA_CLASS}
                 >
                   {sweeping ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <Spinner className="h-4 w-4" />
                       Converting…
                     </>
                   ) : (
@@ -1223,7 +1280,7 @@ export function DustSweeper({
                 </button>
               )}
               {!demoMode && !sweeping && sendCount > 1 && (
-                <p className="mt-2 text-center text-xs text-zinc-500">
+                <p className="mt-2.5 text-center text-xs leading-relaxed text-mute">
                   Your wallet will ask you to approve each coin separately -{" "}
                   {sendCount} approvals.
                 </p>
@@ -1232,10 +1289,10 @@ export function DustSweeper({
               {demoPreview && (
                 <div
                   role="status"
-                  className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-950"
+                  className="ds-land mt-3 rounded-[var(--radius-tile)] border border-dust/45 bg-dust/5 p-3.5 text-sm leading-relaxed text-bone"
                 >
                   <p>
-                    <strong>Demo preview:</strong> this would convert{" "}
+                    <strong className="text-dust">Demo preview:</strong> this would convert{" "}
                     {demoPreview.count} {demoPreview.count === 1 ? "token" : "tokens"}{" "}
                     into{" "}
                     {demoPreview.total != null
@@ -1250,9 +1307,8 @@ export function DustSweeper({
                       onExitDemo();
                       openWalletModal(true);
                     }}
-                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 underline underline-offset-2"
+                    className="mt-1 inline-flex min-h-10 items-center text-xs font-semibold text-lime underline underline-offset-4"
                   >
-                    <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
                     Connect a wallet
                   </button>
                 </div>
@@ -1263,17 +1319,19 @@ export function DustSweeper({
 
         {/* ---------------------------------------------- sweep progress */}
         {run && runSummary && (
-          <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5">
+          <div className="rise-in mt-6 rounded-[var(--radius-panel)] border border-line bg-ink p-4 sm:p-5">
             <div aria-live="polite" className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
+              <div className="flex min-w-0 items-center gap-2.5 text-sm font-semibold text-bone">
                 {run.finished ? (
                   runSummary.doneCount > 0 ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                    <span className="ds-ring ds-ring-round flex rounded-full text-lime">
+                      <StatusGlyph kind="done" className="h-5 w-5" />
+                    </span>
                   ) : (
-                    <Info className="h-4 w-4 text-zinc-500" aria-hidden="true" />
+                    <StatusGlyph kind="info" className="h-5 w-5 text-mute" />
                   )
                 ) : (
-                  <Loader2 className="h-4 w-4 animate-spin text-emerald-600" aria-hidden="true" />
+                  <Spinner className="h-5 w-5 text-lime" />
                 )}
                 <span>
                   {run.finished
@@ -1291,7 +1349,7 @@ export function DustSweeper({
                 <button
                   type="button"
                   onClick={() => setRun(null)}
-                  className="rounded-full border border-zinc-200 px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                  className="btn-ghost btn-sm min-h-10"
                 >
                   Dismiss
                 </button>
@@ -1302,7 +1360,7 @@ export function DustSweeper({
                     onClick={() => {
                       stopRef.current = true;
                     }}
-                    className="rounded-full border border-zinc-200 px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                    className="btn-ghost btn-sm min-h-10"
                   >
                     Stop after this one
                   </button>
@@ -1311,7 +1369,7 @@ export function DustSweeper({
             </div>
 
             {run.finished && run.stoppedBy && runSummary.untouched > 0 && (
-              <p className="mt-1.5 text-xs text-zinc-600">
+              <p className="mt-2 text-xs leading-relaxed text-mute">
                 {run.stoppedBy === "declined"
                   ? "You declined a request in your wallet, so we stopped there."
                   : "You asked us to stop."}{" "}
@@ -1321,49 +1379,122 @@ export function DustSweeper({
               </p>
             )}
 
+            {activeStep &&
+              (activeStep.status === "preparing" ||
+                activeStep.status === "approve" ||
+                activeStep.status === "confirming") && (
+                <SweepLane
+                  key={activeStep.mint}
+                  stage={activeStep.status}
+                  coin={
+                    <TokenLogo
+                      src={activeStep.imageUrl}
+                      symbol={activeStep.symbol}
+                      size={24}
+                    />
+                  }
+                  target={
+                    <TokenLogo
+                      src={runTarget?.iconUrl}
+                      symbol={run.targetSymbol}
+                      size={28}
+                      accentColor={runTarget?.accentColor}
+                    />
+                  }
+                />
+              )}
+
             <div
-              className="mt-3 h-1.5 overflow-hidden rounded-full bg-zinc-100"
+              className="mt-4 flex gap-1"
               role="progressbar"
               aria-label="Conversion progress"
               aria-valuemin={0}
               aria-valuemax={runSummary.total}
               aria-valuenow={runSummary.settled}
             >
-              <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                style={{
-                  width: `${(runSummary.settled / Math.max(1, runSummary.total)) * 100}%`,
-                }}
-              />
+              {run.steps.map((s) => {
+                const state =
+                  s.status === "done"
+                    ? "done"
+                    : s.status === "preparing" ||
+                        s.status === "approve" ||
+                        s.status === "confirming"
+                      ? "active"
+                      : s.status === "waiting"
+                        ? "waiting"
+                        : "other";
+                return (
+                  <span
+                    key={s.mint}
+                    data-state={state}
+                    className="ds-seg h-1.5 min-w-0 flex-1 rounded-full bg-line"
+                  >
+                    <span
+                      className={`ds-seg-fill absolute inset-0 rounded-full ${
+                        state === "done" ? "bg-lime" : "bg-faint"
+                      }`}
+                    />
+                  </span>
+                );
+              })}
             </div>
 
-            <ol className="mt-3 divide-y divide-zinc-100">
-              {run.steps.map((s) => (
-                <li key={s.mint} className="flex items-center gap-3 py-2.5">
-                  <StepIcon status={s.status} />
-                  <TokenLogo src={s.imageUrl} symbol={s.symbol} size={24} />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-zinc-900">
-                      {s.symbol}
-                    </div>
-                    <div className="text-xs text-zinc-500">
-                      {stepText(s, run)}
-                    </div>
-                  </div>
-                  {s.signature && (
-                    <a
-                      href={solscanTxUrl(s.signature)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+            <ol className="mt-3 divide-y divide-line">
+              {run.steps.map((s, i) => {
+                const live =
+                  s.status === "preparing" ||
+                  s.status === "approve" ||
+                  s.status === "confirming";
+                return (
+                  <li
+                    key={s.mint}
+                    className={`flex min-h-14 items-center gap-3 py-2.5 ${
+                      s.status === "done" ? "ds-land" : ""
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`num w-5 shrink-0 text-center text-[11px] ${
+                        live ? "text-lime" : "text-faint"
+                      }`}
                     >
-                      View receipt
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      <span className="sr-only"> for {s.symbol} (opens Solscan)</span>
-                    </a>
-                  )}
-                </li>
-              ))}
+                      {i + 1}
+                    </span>
+                    <StepIcon status={s.status} />
+                    <TokenLogo src={s.imageUrl} symbol={s.symbol} size={26} />
+                    <div className="min-w-0 flex-1">
+                      <div
+                        className={`truncate text-sm font-semibold ${
+                          s.status === "waiting" || s.status === "notstarted"
+                            ? "text-mute"
+                            : "text-bone"
+                        }`}
+                      >
+                        {s.symbol}
+                      </div>
+                      <div
+                        className={`text-xs leading-relaxed ${
+                          s.status === "done" ? "num text-lime" : "text-mute"
+                        }`}
+                      >
+                        {stepText(s, run)}
+                      </div>
+                    </div>
+                    {s.signature && (
+                      <a
+                        href={solscanTxUrl(s.signature)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ds-fade-in inline-flex min-h-10 shrink-0 items-center gap-1 text-xs font-semibold text-lime underline-offset-4 hover:underline"
+                      >
+                        View receipt
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        <span className="sr-only"> for {s.symbol} (opens Solscan)</span>
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           </div>
         )}
@@ -1375,13 +1506,17 @@ export function DustSweeper({
     <section
       id="sweep"
       aria-label="Leftover coin sweeper"
-      className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-8"
+      className="panel p-5 sm:p-8"
     >
       {header}
       {body}
     </section>
   );
 }
+
+/** The one filled button of the sweeper. Wraps on narrow screens instead of overflowing. */
+const CTA_CLASS =
+  "btn-primary h-auto! min-h-12 w-full whitespace-normal! px-5! py-3! text-center leading-snug!";
 
 function stepText(step: SweepStep, run: SweepRun): string {
   switch (step.status) {
@@ -1410,19 +1545,19 @@ function StepIcon({ status }: { status: StepStatus }) {
   const cls = "h-4 w-4 shrink-0";
   switch (status) {
     case "done":
-      return <CheckCircle2 className={`${cls} text-emerald-600`} aria-label="Done" />;
+      return <StatusGlyph kind="done" className={`${cls} text-lime`} label="Done" />;
     case "failed":
-      return <XCircle className={`${cls} text-rose-600`} aria-label="Failed" />;
+      return <StatusGlyph kind="failed" className={`${cls} text-down`} label="Failed" />;
     case "skipped":
     case "declined":
-      return <Ban className={`${cls} text-amber-600`} aria-label="Skipped" />;
+      return <StatusGlyph kind="skipped" className={`${cls} text-warn`} label="Skipped" />;
     case "unconfirmed":
-      return <AlertCircle className={`${cls} text-amber-600`} aria-label="Not confirmed" />;
+      return <StatusGlyph kind="alert" className={`${cls} text-warn`} label="Not confirmed" />;
     case "preparing":
     case "approve":
     case "confirming":
-      return <Loader2 className={`${cls} animate-spin text-emerald-600`} aria-label="In progress" />;
+      return <Spinner className={`${cls} text-lime`} label="In progress" />;
     default:
-      return <CircleDashed className={`${cls} text-zinc-300`} aria-label="Not started" />;
+      return <StatusGlyph kind="idle" className={`${cls} text-faint`} label="Not started" />;
   }
 }
