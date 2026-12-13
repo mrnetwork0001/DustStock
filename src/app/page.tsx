@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
-import { AlertCircle, Info, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Header } from "@/components/Header";
 import { DustSweeper } from "@/components/DustSweeper";
 import { StockMarket } from "@/components/StockMarket";
@@ -115,14 +115,14 @@ export default function HomePage() {
   }, [loadMarket]);
 
   return (
-    <div id="top" className="flex min-h-screen flex-col">
+    <div id="top" className="relative flex min-h-screen flex-col">
       <Header
         demoMode={demoMode}
         locked={locked}
         onToggleDemo={() => setDemoMode((v) => !v)}
       />
 
-      <main className="page-container flex-1 px-4 pt-8 sm:px-6 sm:pt-12">
+      <main className="page-container flex-1 px-4 sm:px-6">
         <Hero
           stocks={stocks}
           loadError={loadError}
@@ -132,11 +132,8 @@ export default function HomePage() {
         />
         <HowItWorks />
         {stocks && !stocks.pricingAvailable && (
-          <div
-            role="status"
-            className="mt-6 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
-          >
-            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div role="status" className="notice notice-warn rise-in mt-16">
+            <span aria-hidden="true" className="notice-dot bg-warn" />
             <span>
               {stocks.pricingMessage ||
                 "Live prices are unavailable right now. We'll keep trying."}
@@ -145,25 +142,22 @@ export default function HomePage() {
         )}
 
         {stocks && loadError && (
-          <div
-            role="status"
-            className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-600"
-          >
-            <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+          <div role="status" className="notice rise-in mt-6">
+            <span aria-hidden="true" className="notice-dot bg-warn" />
             <span>
               Couldn&apos;t refresh prices just now - showing the last update.
             </span>
             <button
               type="button"
               onClick={() => void loadMarket()}
-              className="font-semibold text-emerald-700 hover:underline"
+              className="link-rule font-semibold text-bone"
             >
               Try again
             </button>
           </div>
         )}
 
-        <div className="mt-8">
+        <div className="mt-24 sm:mt-32">
           <DustSweeper
             demoMode={demoMode}
             stocks={stocks}
@@ -184,14 +178,13 @@ export default function HomePage() {
             onBusyChange={setBuyBusy}
           />
         ) : loadError ? (
-          <section id="market" className="mt-14" aria-live="polite">
-            <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
-              Stocks &amp; gold, open 24/7
+          <section id="market" className="mt-24 sm:mt-32" aria-live="polite">
+            <h2 className="font-display text-4xl leading-[1.05] tracking-[-0.02em] text-bone sm:text-5xl">
+              Stocks &amp; gold, <span className="accent-italic">open 24/7</span>
             </h2>
-            <div className="mt-5 rounded-2xl border border-zinc-200 bg-white p-8 text-center">
-              <AlertCircle className="mx-auto h-6 w-6 text-amber-600" aria-hidden="true" />
-              <p className="mt-2 text-sm font-medium text-zinc-800">{loadError}</p>
-              <p className="mt-1 text-xs text-zinc-500">
+            <div className="panel mt-8 p-8 text-center sm:p-12">
+              <p className="font-display text-2xl text-bone">{loadError}</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-mute">
                 Nothing is wrong with your wallet - we just can&apos;t show
                 prices at the moment.
               </p>
@@ -199,7 +192,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => void loadMarket()}
                 disabled={refreshing}
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
+                className="btn-ghost btn-sm mt-6"
               >
                 <RefreshCw
                   className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
@@ -210,24 +203,26 @@ export default function HomePage() {
             </div>
           </section>
         ) : (
-          <section id="market" className="mt-14" aria-busy="true" aria-label="Loading the market">
-            <div className="h-7 w-64 animate-pulse rounded-lg bg-zinc-200" />
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <section
+            id="market"
+            className="mt-24 sm:mt-32"
+            aria-busy="true"
+            aria-label="Loading the market"
+          >
+            <div className="skeleton h-10 w-72 max-w-full rounded-lg" />
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="rounded-2xl border border-zinc-200 bg-white p-5"
-                >
+                <div key={i} className="panel p-5">
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 animate-pulse rounded-full bg-zinc-200" />
+                    <div className="skeleton h-10 w-10 rounded-full" />
                     <div className="flex-1 space-y-2">
-                      <div className="h-4 w-20 animate-pulse rounded bg-zinc-200" />
-                      <div className="h-3 w-32 animate-pulse rounded bg-zinc-100" />
+                      <div className="skeleton h-4 w-20 rounded" />
+                      <div className="skeleton h-3 w-32 rounded" />
                     </div>
-                    <div className="h-5 w-16 animate-pulse rounded bg-zinc-200" />
+                    <div className="skeleton h-5 w-16 rounded" />
                   </div>
-                  <div className="mt-5 h-10 animate-pulse rounded-xl bg-zinc-100" />
-                  <div className="mt-4 h-9 animate-pulse rounded-full bg-zinc-100" />
+                  <div className="skeleton mt-5 h-10 rounded-xl" />
+                  <div className="skeleton mt-4 h-9 rounded-full" />
                 </div>
               ))}
             </div>

@@ -12,6 +12,9 @@ import { notFound } from "next/navigation";
 import { fetchTokenizedStocksMarket } from "@/lib/coingecko";
 import { getWallStreetStatus } from "@/lib/solana";
 import { findTokenizedAsset } from "@/lib/tokens";
+import { CoinGeckoAttribution } from "@/components/Attribution";
+import { TokenLogo } from "@/components/TokenLogo";
+import { LogoMark, Wordmark } from "@/components/landing/LogoMark";
 
 export const dynamic = "force-dynamic";
 
@@ -91,103 +94,92 @@ export default async function StockPage({ params }: PageProps) {
   const shareUrl = `${origin}/stock/${encodeURIComponent(asset.symbol)}`;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-950 px-4 py-12 text-zinc-50">
-      <div className="w-full max-w-md">
+    <main className="relative flex min-h-screen items-center justify-center px-4 py-12">
+      <div className="fade-up w-full max-w-md">
         <Link
           href="/"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-400 hover:text-zinc-100"
+          className="logo-hover mb-8 inline-flex items-center gap-2.5 rounded-xl"
+          aria-label="Back to DustStock"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.svg" alt="" width={24} height={24} className="h-6 w-6 rounded-md" />
-          <span aria-hidden="true">&larr;</span> Back to DustStock
+          <LogoMark size={24} />
+          <Wordmark />
         </Link>
 
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6 shadow-xl">
+        <div className="panel spotlight p-6 sm:p-7">
           <div className="flex items-center gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <TokenLogo
               src={asset.iconUrl}
-              alt=""
-              width={56}
-              height={56}
-              className="h-14 w-14 rounded-2xl bg-zinc-800 object-cover"
+              symbol={asset.symbol}
+              size={56}
+              accentColor={asset.accentColor}
             />
             <div className="min-w-0">
-              <h1 className="truncate text-xl font-bold tracking-tight">{asset.name}</h1>
-              <p className="text-sm text-zinc-400">
-                {asset.symbol} &middot; {asset.category}
+              <h1 className="truncate font-display text-3xl leading-tight text-bone">
+                {asset.name}
+              </h1>
+              <p className="label-mono mt-1.5">
+                {asset.symbol} / {asset.category}
               </p>
             </div>
           </div>
 
-          <p className="mt-5 text-sm leading-relaxed text-zinc-300">{asset.description}</p>
+          <p className="mt-5 text-[15px] leading-relaxed text-mute">{asset.description}</p>
 
-          <div className="mt-5 rounded-2xl bg-zinc-950 p-4">
+          <div className="panel-inset mt-6 p-5">
             {priceUsd !== null ? (
               <>
-                <div className="flex items-baseline gap-3">
-                  <span className="text-3xl font-bold tabular-nums">{formatUsd(priceUsd)}</span>
+                <div className="label-mono">Live price on Solana</div>
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="num text-4xl leading-none text-bone">
+                    {formatUsd(priceUsd)}
+                  </span>
                   {change24h !== null && (
-                    <span
-                      className={`text-sm font-semibold tabular-nums ${
-                        change24h >= 0 ? "text-emerald-400" : "text-red-400"
-                      }`}
-                    >
+                    <span className={`num text-sm ${change24h >= 0 ? "text-up" : "text-down"}`}>
                       {change24h >= 0 ? "+" : ""}
                       {change24h.toFixed(2)}% today
                     </span>
                   )}
                 </div>
-                <p className="mt-2 text-xs text-zinc-500">
-                  Live price on Solana. Powered by{" "}
-                  <a
-                    href="https://www.coingecko.com/en/api"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-zinc-300 underline underline-offset-2 hover:text-emerald-400"
-                  >
-                    CoinGecko API
-                  </a>
+                <p className="mt-3">
+                  <CoinGeckoAttribution />
                 </p>
               </>
             ) : (
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm leading-relaxed text-mute">
                 The live price isn&apos;t available right now. We never show an estimated price, so
                 please check back in a minute.
               </p>
             )}
           </div>
 
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          <p className="label-mono mt-5 flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={`status-dot h-1.5 w-1.5 shrink-0 rounded-full ${
+                wallStreet.wallStreetOpen ? "bg-lime" : "bg-warn"
+              }`}
+            />
             {wallStreet.wallStreetOpen
               ? "Trading 24/7 on Solana"
               : "Wall Street is closed. Still trading on Solana"}
           </p>
 
           <div className="mt-6 grid gap-3">
-            <a
-              href={dialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full bg-emerald-500 px-5 py-3 text-center text-sm font-semibold text-zinc-950 hover:bg-emerald-400"
-            >
+            <a href={dialUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
               Buy {asset.symbol} with one click
             </a>
-            <Link
-              href="/"
-              className="rounded-full border border-zinc-700 px-5 py-3 text-center text-sm font-semibold text-zinc-100 hover:bg-zinc-800"
-            >
+            <Link href="/" className="btn-ghost">
               Open DustStock
             </Link>
           </div>
 
-          <div className="mt-6 border-t border-zinc-800 pt-4">
-            <p className="text-xs font-medium text-zinc-400">Share this link</p>
-            <p className="mt-1 break-all rounded-lg bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-300">
+          <span className="hairline mt-7" />
+          <div className="pt-5">
+            <p className="label-mono">Share this link</p>
+            <p className="num mt-2 break-all rounded-xl border border-line bg-ink px-3 py-2.5 text-xs text-bone">
               {shareUrl}
             </p>
-            <p className="mt-2 text-xs text-zinc-500">
+            <p className="mt-3 text-xs leading-relaxed text-mute">
               Anyone who opens it in a wallet or app that supports Solana Blinks can buy{" "}
               {asset.symbol} right from the post.
             </p>
