@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #fafafa;
+  --fg: #09090b;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tailwind v4 no longer sets a pointer cursor on buttons. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+summary {
+  cursor: pointer;
+}
+
+/* One consistent, visible keyboard focus ring everywhere. */
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+}
+
+/* The one centered page container. Wider than 72rem screens get exactly half the side
+   margin a plain 72rem column would leave: (100vw - (50vw + 36rem)) / 2 = (100vw - 72rem) / 4. */
+.page-container {
+  width: 100%;
+  max-width: max(72rem, calc(50vw + 36rem));
+  margin-inline: auto;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle entrance — CSS only; switched off by the reduced-motion block below. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fade-up {
+  animation: fade-up 0.5s ease-out both;
+}
+.fade-up-late {
+  animation-delay: 0.12s;
+}
+.fade-in {
+  animation: fade-in 0.2s ease-out both;
+}
+
+.wallet-adapter-button-trigger {
+  background-color: #09090b !important;
+  border-radius: 9999px !important;
+  height: 40px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  padding: 0 18px !important;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .wallet-adapter-button-trigger {
+    padding: 0 14px !important;
+    font-size: 13px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
