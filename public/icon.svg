@@ -1,15 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="DustStock">
-  <rect width="512" height="512" rx="112" fill="#09090b"/>
-  <rect x="8" y="8" width="496" height="496" rx="104" fill="none" stroke="#27272a" stroke-width="4"/>
-  <!-- dust specks -->
-  <circle cx="104" cy="392" r="14" fill="#10b981" opacity="0.45"/>
-  <circle cx="150" cy="350" r="10" fill="#10b981" opacity="0.6"/>
-  <circle cx="96" cy="330" r="8" fill="#10b981" opacity="0.35"/>
-  <circle cx="160" cy="404" r="7" fill="#10b981" opacity="0.35"/>
-  <!-- rising line -->
-  <polyline points="176,348 244,280 300,320 396,176" fill="none" stroke="#10b981" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- arrow head -->
-  <polyline points="312,160 404,160 404,252" fill="none" stroke="#10b981" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- spark -->
-  <path d="M148 108 L160 144 L196 156 L160 168 L148 204 L136 168 L100 156 L136 144 Z" fill="#34d399"/>
+  <rect width="512" height="512" rx="116" fill="#0a0f0d"/>
+  <rect x="5" y="5" width="502" height="502" rx="111" fill="none" stroke="#25342e" stroke-width="6"/>
+  <!-- bar 1: loose dust -->
+  <g fill="#e8d9a8">
+    <circle cx="106" cy="394" r="17"/>
+    <circle cx="151" cy="396" r="17"/>
+    <circle cx="103" cy="349" r="17"/>
+    <circle cx="150" cy="351" r="17"/>
+    <circle cx="109" cy="305" r="16"/>
+    <circle cx="153" cy="301" r="14"/>
+    <circle cx="118" cy="256" r="11" opacity="0.75"/>
+    <circle cx="157" cy="238" r="8" opacity="0.5"/>
+  </g>
+  <!-- bar 2: half dust, half solid -->
+  <g fill="#e8d9a8">
+    <circle cx="234" cy="268" r="17"/>
+    <circle cx="279" cy="266" r="17"/>
+    <circle cx="232" cy="223" r="16"/>
+    <circle cx="280" cy="220" r="15"/>
+    <circle cx="246" cy="178" r="11" opacity="0.75"/>
+  </g>
+  <rect x="208" y="296" width="96" height="120" rx="20" fill="#c8f751"/>
+  <!-- bar 3: solid -->
+  <rect x="336" y="96" width="96" height="320" rx="20" fill="#c8f751"/>
 </svg>
