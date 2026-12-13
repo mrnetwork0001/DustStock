@@ -4,11 +4,11 @@ import { SectionHeading } from "./SectionHeading";
 const FAQ = [
   {
     q: "What is \u201cdust\u201d?",
-    a: "Small amounts of coins left over in your wallet — usually worth a few cents to a few dollars each — that are too fiddly to sell one at a time.",
+    a: "Small amounts of coins left over in your wallet - usually worth a few cents to a few dollars each - that are too fiddly to sell one at a time.",
   },
   {
     q: "Is this the real stock?",
-    a: "No. It's a token issued by Backed (not by DustStock) that gives you price exposure, not shareholder rights such as voting. These tokens aren't available in every country — including the United States.",
+    a: "No. It's a token issued by Backed (not by DustStock) that gives you price exposure, not shareholder rights such as voting. These tokens aren't available in every country - including the United States.",
   },
   {
     q: "Do you hold my money?",
@@ -20,7 +20,7 @@ const FAQ = [
   },
   {
     q: "Can I undo a sweep?",
-    a: "No — once you approve a trade it is final. You can trade back whenever you like, at whatever the price is then.",
+    a: "No - once you approve a trade it is final. You can trade back whenever you like, at whatever the price is then.",
   },
   {
     q: "What's a Blink?",

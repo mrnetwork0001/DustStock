@@ -1,4 +1,4 @@
-# CLAUDE.md — Handoff Guide for Claude Code
+# CLAUDE.md - Handoff Guide for Claude Code
 
 This repository is **DustStock**, a Consumer Apps entry for **Long Tail: A CoinGecko API Hackathon on Solana** (deadline: **Dec 15, 2026, 23:59 UTC**).
 
@@ -23,26 +23,26 @@ claude mcp add --transport http coingecko-docs https://docs.coingecko.com/mcp
 
 ## Official Consumer Apps Track Rules & Links
 
-- **Track Lens:** *"Could someone new to crypto use it without help?"* Keep the interface simple — hard data work lives in the code, users get a clear answer without jargon or ten-tab dashboards.
+- **Track Lens:** *"Could someone new to crypto use it without help?"* Keep the interface simple - hard data work lives in the code, users get a clear answer without jargon or ten-tab dashboards.
 - **Judging Criteria:** Usefulness · CoinGecko data at work · Execution (runnable from README) · Solana integration (onchain data, wallets, payments, programs, Actions/Blinks) · Design & 3-min demo.
 - **Disqualifications:** No slides/mockups without working build, no thin skin over Builder Kit recipes, no leaked API keys, no fabricated results, one project = one track.
 - **Attribution:** Follow the [CoinGecko Attribution Guide](https://brand.coingecko.com/resources/attribution-guide) wherever CoinGecko data is shown.
 - **Useful Docs:** [Endpoint Overview](https://docs.coingecko.com/reference/endpoint-overview) · [Querying Onchain Data (`solana`)](https://docs.coingecko.com/docs/querying-onchain-data) · [Long Tail Builder Kit](https://faint-thicket-5vqq.here.now/) · [Consumer Wallet Recipe](https://faint-thicket-5vqq.here.now/recipes/consumer-wallet/)
-- **Bonus Idea from Official Prompt:** Show each tokenized stock's **price against its reference asset** and **pool liquidity before you trade** (using CoinGecko RWA endpoints, onchain token prices, and pool liquidity) — easy high-impact upgrade for Claude Code to add to `StockMarket.tsx`!
+- **Bonus Idea from Official Prompt:** Show each tokenized stock's **price against its reference asset** and **pool liquidity before you trade** (using CoinGecko RWA endpoints, onchain token prices, and pool liquidity) - easy high-impact upgrade for Claude Code to add to `StockMarket.tsx`!
 
 ## Architecture Map
 
-- `src/lib/tokens.ts` — Curated Solana tokenized stocks, ETFs, and commodities registry (mint addresses, symbols, names, categories, CoinGecko IDs). **Verify/update any mainnet xStocks / tokenized stock mint addresses before final deploy.**
-- `src/lib/coingecko.ts` — Server-side CoinGecko API client supporting both `demo` (`x-cg-demo-api-key`) and `pro` (`x-cg-pro-api-key`) tiers, with in-memory TTL caching. No fallback prices: a value is live CoinGecko data or `null`.
-- `src/lib/solana.ts` — Solana RPC SPL token account scanner, dust classifier (`sweepable` / `dead` / `core`), and NYSE/NASDAQ market-hours detector.
-- `src/lib/jupiter.ts` — Jupiter Quote & Swap transaction builder (`lite-api.jup.ag/swap/v1` by default; the old `quote-api.jup.ag/v6` is dead).
-- `src/lib/demo-wallet.ts` — Realistic demo wallet dataset for judges without dust.
-- `src/app/api/stocks/route.ts` — Live 24/7 tokenized stocks & gold prices from CoinGecko.
-- `src/app/api/dust/route.ts` — Scans a Solana wallet (or `?demo=true`), batch-prices SPL tokens via CoinGecko Onchain API.
-- `src/app/api/swap/route.ts` — Builds a Jupiter swap transaction for the Dust Sweeper or 1-Click Stock Buy.
-- `src/app/api/actions/stock/[symbol]/route.ts` — Official Solana Actions / Blinks `GET` & `POST` endpoint with full CORS headers.
-- `public/actions.json` — Solana Actions discovery manifest.
-- `src/components/` — `WalletProvider.tsx`, `Header.tsx`, `DustSweeper.tsx`, `StockMarket.tsx`, `Footer.tsx`.
+- `src/lib/tokens.ts` - Curated Solana tokenized stocks, ETFs, and commodities registry (mint addresses, symbols, names, categories, CoinGecko IDs). **Verify/update any mainnet xStocks / tokenized stock mint addresses before final deploy.**
+- `src/lib/coingecko.ts` - Server-side CoinGecko API client supporting both `demo` (`x-cg-demo-api-key`) and `pro` (`x-cg-pro-api-key`) tiers, with in-memory TTL caching. No fallback prices: a value is live CoinGecko data or `null`.
+- `src/lib/solana.ts` - Solana RPC SPL token account scanner, dust classifier (`sweepable` / `dead` / `core`), and NYSE/NASDAQ market-hours detector.
+- `src/lib/jupiter.ts` - Jupiter Quote & Swap transaction builder (`lite-api.jup.ag/swap/v1` by default; the old `quote-api.jup.ag/v6` is dead).
+- `src/lib/demo-wallet.ts` - Realistic demo wallet dataset for judges without dust.
+- `src/app/api/stocks/route.ts` - Live 24/7 tokenized stocks & gold prices from CoinGecko.
+- `src/app/api/dust/route.ts` - Scans a Solana wallet (or `?demo=true`), batch-prices SPL tokens via CoinGecko Onchain API.
+- `src/app/api/swap/route.ts` - Builds a Jupiter swap transaction for the Dust Sweeper or 1-Click Stock Buy.
+- `src/app/api/actions/stock/[symbol]/route.ts` - Official Solana Actions / Blinks `GET` & `POST` endpoint with full CORS headers.
+- `public/actions.json` - Solana Actions discovery manifest.
+- `src/components/` - `WalletProvider.tsx`, `Header.tsx`, `DustSweeper.tsx`, `StockMarket.tsx`, `Footer.tsx`.
 
 ## High-Priority Tasks to Complete Before Submission
 

@@ -21,7 +21,7 @@ export function FinalCta({
         See what your leftover coins could become
       </h2>
       <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-400">
-        Look around with the demo wallet — nothing is sent — or connect your
+        Look around with the demo wallet - nothing is sent - or connect your
         own to see what&apos;s really in there.
       </p>
       <CtaButtons

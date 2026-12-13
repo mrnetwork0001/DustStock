@@ -43,7 +43,7 @@ summary {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle entrance — CSS only; switched off by the reduced-motion block below. */
+/* Subtle entrance - CSS only; switched off by the reduced-motion block below. */
 @keyframes fade-up {
   from {
     opacity: 0;

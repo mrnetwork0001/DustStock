@@ -2,7 +2,7 @@ import { VersionedTransaction, type Connection } from "@solana/web3.js";
 import type { WalletContextState } from "@solana/wallet-adapter-react";
 import type { ApiError, SwapRequest, SwapResponse } from "@/lib/types";
 
-/** Wrapped SOL mint — what "pay with SOL" means to /api/swap. */
+/** Wrapped SOL mint - what "pay with SOL" means to /api/swap. */
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
 export const LAMPORTS_PER_SOL = 1_000_000_000;
 
@@ -10,7 +10,7 @@ export type SwapApiResult =
   | { ok: true; data: SwapResponse }
   | { ok: false; code?: ApiError["code"]; message: string };
 
-/** POST /api/swap. Never throws — failures come back as `{ ok: false }` with a plain-English message. */
+/** POST /api/swap. Never throws - failures come back as `{ ok: false }` with a plain-English message. */
 export async function requestSwap(
   body: SwapRequest,
   signal?: AbortSignal
@@ -107,13 +107,13 @@ function friendlySendError(err: unknown): string {
       text
     )
   ) {
-    return "The Solana network connection is busy or blocked. Nothing was sent — please try again in a moment.";
+    return "The Solana network connection is busy or blocked. Nothing was sent - please try again in a moment.";
   }
   if (/insufficient|not enough|0x1\b/i.test(text)) {
     return "There isn't enough balance in your wallet for this trade and its small network fee.";
   }
   if (/blockhash|expired/i.test(text)) {
-    return "This request took too long and expired. Nothing was sent — please try again.";
+    return "This request took too long and expired. Nothing was sent - please try again.";
   }
   return "Your wallet couldn't send this trade. Nothing was sent.";
 }
@@ -154,7 +154,7 @@ async function waitForConfirmation(
         }
       }
     } catch {
-      // A failed status check says nothing about the trade itself — keep polling.
+      // A failed status check says nothing about the trade itself - keep polling.
     }
     await sleep(CONFIRM_POLL_MS);
   }

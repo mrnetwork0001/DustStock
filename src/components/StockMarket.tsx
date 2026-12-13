@@ -116,7 +116,7 @@ export function StockMarket({
               aria-hidden="true"
             />
             {lastUpdated ? `Updated ${formatTime(lastUpdated)}` : "Refresh"}
-            <span className="sr-only"> — refresh prices</span>
+            <span className="sr-only"> - refresh prices</span>
           </button>
         </div>
       </div>
@@ -191,7 +191,7 @@ function Sparkline({ points, up }: { points: number[]; up: boolean }) {
 
 function premiumLine(asset: StockMarketItem): string | null {
   if (asset.premiumPct == null) return null;
-  // referencePriceUsd is CoinGecko's reference price for the asset — not a stock-exchange quote.
+  // referencePriceUsd is CoinGecko's reference price for the asset - not a stock-exchange quote.
   const what = `CoinGecko's reference price for ${asset.underlying}`;
   const ref =
     asset.referencePriceUsd != null
@@ -213,7 +213,7 @@ function liquidityLine(
   if (liq >= 50_000)
     return { text: `Fine for small orders · ${amount}`, tone: "ok" };
   return {
-    text: `Thin market · ${amount} — large orders may get a worse price`,
+    text: `Thin market · ${amount} - large orders may get a worse price`,
     tone: "warn",
   };
 }
@@ -314,7 +314,7 @@ function StockCard({
             </div>
           ) : (
             asset.priceUsd != null && (
-              <div className="mt-0.5 text-xs text-zinc-400">— today</div>
+              <div className="mt-0.5 text-xs text-zinc-400">- today</div>
             )
           )}
         </div>
@@ -391,7 +391,7 @@ function StockCard({
 
       <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
         {copyState === "failed"
-          ? "Couldn't copy the link — open the preview and copy it from there. "
+          ? "Couldn't copy the link - open the preview and copy it from there. "
           : "Share: a link anyone can use to buy this in one click. "}
         {previewHref && (
           <a
@@ -584,7 +584,7 @@ function BuyPanel({
       if (!(freshRate >= previewRate * MIN_FRESH_VS_PREVIEW)) {
         setBuy({
           stage: "error",
-          message: "The price moved — check the new amount and try again.",
+          message: "The price moved - check the new amount and try again.",
         });
         setRetry((n) => n + 1);
         return;
@@ -728,9 +728,9 @@ function BuyPanel({
                     outUsd != null ? ` · ≈ ${formatUsd(outUsd)}` : ""
                   }`
                 ) : quote.status === "noroute" ? (
-                  "—"
+                  "-"
                 ) : quote.status === "error" ? (
-                  "—"
+                  "-"
                 ) : (
                   <span className="inline-flex items-center gap-1.5 font-normal text-zinc-500">
                     <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
@@ -838,7 +838,7 @@ function BuyPanel({
             <div className="flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2.5 text-xs text-emerald-900">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                Done — you bought
+                Done - you bought
                 {buy.out != null
                   ? ` about ${formatAmount(buy.out)} ${asset.symbol}`
                   : ` ${asset.symbol}`}

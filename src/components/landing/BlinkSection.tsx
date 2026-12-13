@@ -81,7 +81,7 @@ export function BlinkSection({ stocks }: { stocks: StocksResponse | null }) {
           </div>
           <p aria-live="polite" className="mt-2 min-h-4 text-xs text-amber-700">
             {copyState === "failed"
-              ? "Couldn't copy the link — open the live one and copy it from there."
+              ? "Couldn't copy the link - open the live one and copy it from there."
               : ""}
           </p>
         </div>
@@ -107,7 +107,7 @@ export function BlinkSection({ stocks }: { stocks: StocksResponse | null }) {
               />
             )}
           </div>
-          <div className="mt-3 text-[11px] text-zinc-400">Preview — not clickable</div>
+          <div className="mt-3 text-[11px] text-zinc-400">Preview - not clickable</div>
           <div className="mt-0.5 text-base font-bold text-zinc-950">
             Buy NVIDIA xStock ({SYMBOL})
           </div>

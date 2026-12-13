@@ -12,7 +12,6 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import {
   AlertCircle,
-  ArrowRight,
   Ban,
   CheckCircle2,
   ChevronDown,
@@ -134,7 +133,7 @@ function quoteKey(token: ScannedDustToken, targetMint: string) {
 }
 
 function ChangeBadge({ value }: { value: number | null }) {
-  if (value == null) return <span className="text-xs text-zinc-400">—</span>;
+  if (value == null) return <span className="text-xs text-zinc-400">-</span>;
   return (
     <span
       className={`text-xs font-medium ${
@@ -194,7 +193,7 @@ export function DustSweeper({
   const inflight = useRef(new Set<string>());
   /** Quotes already auto-unticked once for poor value; a later tick is the user's own choice. */
   const lowSeen = useRef(new Set<string>());
-  /** Coins confirmed sold in this session — never auto-ticked if a lagging scan still lists them. */
+  /** Coins confirmed sold in this session - never auto-ticked if a lagging scan still lists them. */
   const recentlySold = useRef(new Set<string>());
   const rescanTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -443,8 +442,8 @@ export function DustSweeper({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedKey, targetMint, sweeping, quotes, tick]);
 
-  // Coins that can't be traded into the chosen asset — or that would sell for much less than
-  // they're worth — are unticked automatically. Poor-value coins can be ticked again by hand.
+  // Coins that can't be traded into the chosen asset - or that would sell for much less than
+  // they're worth - are unticked automatically. Poor-value coins can be ticked again by hand.
   useEffect(() => {
     if (!target || sweeping) return;
     const remove: string[] = [];
@@ -592,7 +591,7 @@ export function DustSweeper({
               ...r,
               steps: r.steps.map((s, j) =>
                 j >= from
-                  ? { ...s, status: "notstarted", message: "Not started — left untouched." }
+                  ? { ...s, status: "notstarted", message: "Not started - left untouched." }
                   : s
               ),
             }
@@ -640,7 +639,7 @@ export function DustSweeper({
         if (!(freshOut >= previewOut * MIN_FRESH_VS_PREVIEW)) {
           update(i, {
             status: "skipped",
-            message: "The price moved — check the new amount and try again.",
+            message: "The price moved - check the new amount and try again.",
           });
           setQuotes((prev) => ({
             ...prev,
@@ -739,7 +738,7 @@ export function DustSweeper({
     const n = `${i + 1} of ${runSummary.total}`;
     const s = run.steps[i];
     if (s.status === "approve") return `Approve ${n} in your wallet…`;
-    if (s.status === "confirming") return `Finishing ${n} — this takes a few seconds…`;
+    if (s.status === "confirming") return `Finishing ${n} - this takes a few seconds…`;
     return `Getting ${n} ready…`;
   })();
 
@@ -754,7 +753,7 @@ export function DustSweeper({
           {demoMode && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
               <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-              Demo wallet — real tokens, live prices, pretend balances
+              Demo wallet - real tokens, live prices, pretend balances
             </span>
           )}
         </div>
@@ -791,7 +790,7 @@ export function DustSweeper({
       <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 p-8 text-center">
         <Wallet className="mx-auto h-6 w-6 text-zinc-400" aria-hidden="true" />
         <p className="mx-auto mt-2 max-w-md text-sm font-medium text-zinc-700">
-          Connect your wallet to see your leftover coins — or look around with
+          Connect your wallet to see your leftover coins - or look around with
           the demo wallet first. Nothing is sent in the demo.
         </p>
         <div className="mt-4 flex flex-col items-center justify-center gap-2 sm:flex-row">
@@ -904,7 +903,7 @@ export function DustSweeper({
             {sweepable.length === 0 ? (
               <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-600">
                 {dust.pricingAvailable
-                  ? "Nothing to tidy up — we didn't find any small leftover coins that can be sold in this wallet."
+                  ? "Nothing to tidy up - we didn't find any small leftover coins that can be sold in this wallet."
                   : "We can't tell which coins can be converted until prices are back."}
               </div>
             ) : (
@@ -956,7 +955,7 @@ export function DustSweeper({
                                 You&apos;d only get about{" "}
                                 {formatUsd(value.outUsd)} for this{" "}
                                 {formatUsd(t.valueUsd)} coin right now
-                                {checked ? "" : " — tick to include it anyway"}
+                                {checked ? "" : " - tick to include it anyway"}
                               </span>
                             ) : (
                               <>You have {formatAmount(t.balance)}</>
@@ -965,7 +964,7 @@ export function DustSweeper({
                         </div>
                         <div className="tabular shrink-0 text-right">
                           <div className="text-sm font-semibold text-zinc-900">
-                            {t.priceUsd != null ? formatUsd(t.valueUsd) : "—"}
+                            {t.priceUsd != null ? formatUsd(t.valueUsd) : "-"}
                           </div>
                           <ChangeBadge value={t.change24h} />
                         </div>
@@ -981,7 +980,7 @@ export function DustSweeper({
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
                 <span>
                   Your {coreCount} larger {coreCount === 1 ? "holding is" : "holdings are"}{" "}
-                  left untouched — only small leftovers are listed here.
+                  left untouched - only small leftovers are listed here.
                 </span>
               </p>
             )}
@@ -1009,7 +1008,7 @@ export function DustSweeper({
                         </div>
                       </div>
                       <div className="tabular shrink-0 text-right text-xs text-zinc-500">
-                        {t.priceUsd != null ? formatUsd(t.valueUsd) : "—"}
+                        {t.priceUsd != null ? formatUsd(t.valueUsd) : "-"}
                       </div>
                     </li>
                   ))}
@@ -1100,7 +1099,7 @@ export function DustSweeper({
                 </span>
                 <span className="font-semibold text-zinc-900">
                   {count === 0
-                    ? "—"
+                    ? "-"
                     : `${selectedAllPriced ? "" : "at least "}${formatUsd(selectedValueUsd)}`}
                 </span>
               </div>
@@ -1200,7 +1199,7 @@ export function DustSweeper({
                   onClick={showDemoPreview}
                   className="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Preview sweep (demo — nothing is sent)
+                  Preview sweep (demo - nothing is sent)
                 </button>
               ) : (
                 <button
@@ -1219,14 +1218,13 @@ export function DustSweeper({
                       Convert {sendCount > 0 ? sendCount : ""}{" "}
                       {sendCount === 1 ? "coin" : "coins"}
                       {target ? ` into ${target.symbol}` : ""}
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </>
                   )}
                 </button>
               )}
               {!demoMode && !sweeping && sendCount > 1 && (
                 <p className="mt-2 text-center text-xs text-zinc-500">
-                  Your wallet will ask you to approve each coin separately —{" "}
+                  Your wallet will ask you to approve each coin separately -{" "}
                   {sendCount} approvals.
                 </p>
               )}
@@ -1284,7 +1282,7 @@ export function DustSweeper({
                           runSummary.total === 1 ? "coin" : "coins"
                         } into about ${formatAmount(runSummary.received)} ${run.targetSymbol}.`
                       : runSummary.unconfirmed > 0
-                        ? "We couldn't confirm the result — check the receipts below."
+                        ? "We couldn't confirm the result - check the receipts below."
                         : "Nothing was converted."
                     : stepperText}
                 </span>
@@ -1394,13 +1392,13 @@ function stepText(step: SweepStep, run: SweepRun): string {
     case "approve":
       return "Waiting for you to approve in your wallet…";
     case "confirming":
-      return "Approved — finishing up…";
+      return "Approved - finishing up…";
     case "done": {
       const n = step.outAmount
         ? rawToNumber(step.outAmount, run.targetDecimals)
         : null;
       return n != null
-        ? `Done — about ${formatAmount(n * run.targetMultiplier)} ${run.targetSymbol}`
+        ? `Done - about ${formatAmount(n * run.targetMultiplier)} ${run.targetSymbol}`
         : "Done";
     }
     default:

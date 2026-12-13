@@ -1,18 +1,18 @@
-# DustStock — Complete Product & Technical Specification
+# DustStock - Complete Product & Technical Specification
 
 > **Hackathon:** Long Tail: A CoinGecko API Hackathon on Solana (Superteam × CoinGecko API)
 > **Track:** Consumer Apps
 > **Deadline:** December 15, 2026 (23:59 UTC)
-> **Tagline:** Turn forgotten Solana memecoin dust into 24/7 tokenized stocks & gold — and share 1-click Stock Blinks anywhere.
+> **Tagline:** Turn forgotten Solana memecoin dust into 24/7 tokenized stocks & gold - and share 1-click Stock Blinks anywhere.
 
 ---
 
 ## 1. Problem & Winning Thesis
 
 1. **The Dust Graveyard:** Almost every active Solana user holds 5–30 forgotten long-tail SPL tokens worth $0.20–$15 each. Standard wallets can't price obscure long-tail tokens accurately, and swapping them one-by-one is tedious.
-2. **Wall Street Sleeps, Solana Doesn't:** Traditional stock markets are closed evenings, weekends, and holidays. Tokenized stocks, ETFs, and commodities (e.g., SPYx, NVDAx, AAPLx, TSLAx, METAx, GLDx) trade 24/7 on Solana — yet most consumer crypto apps bury them under complex DEX interfaces.
+2. **Wall Street Sleeps, Solana Doesn't:** Traditional stock markets are closed evenings, weekends, and holidays. Tokenized stocks, ETFs, and commodities (e.g., SPYx, NVDAx, AAPLx, TSLAx, METAx, GLDx) trade 24/7 on Solana - yet most consumer crypto apps bury them under complex DEX interfaces.
 3. **Why DustStock Wins Consumer Apps:**
-   - **Zero-jargon consumer UX** (Robinhood / Apple Stocks feel — built for *"Could someone new to crypto use it without help?"*).
+   - **Zero-jargon consumer UX** (Robinhood / Apple Stocks feel - built for *"Could someone new to crypto use it without help?"*).
    - **Uses BOTH halves of CoinGecko's "Long Tail" theme:** 51M+ long-tail onchain Solana tokens *and* tokenized stocks/ETFs/commodities.
    - **Real Solana depth:** Wallet Adapter, live SPL token account scanning, Jupiter swap routing, and real **Solana Actions / Blinks** (`actions.json` + `/api/actions/stock/[symbol]`).
    - **Judge-friendly:** Includes a **1-click Demo Wallet mode** so judges without dust can experience the entire flow in 10 seconds, plus a live `dial.to` Blink preview.
@@ -34,7 +34,7 @@
 - Displays a curated list of Solana tokenized stocks, ETFs, and commodities with:
   - Live price & 24h % change from **CoinGecko API**
   - Live market status pill: **"Wall Street Closed · Trading Live 24/7 on Solana"** (calculated against NYSE/NASDAQ hours, America/New_York)
-  - Plain-English asset descriptions (e.g. *"Tracks the S&P 500 Index"* — no DEX jargon)
+  - Plain-English asset descriptions (e.g. *"Tracks the S&P 500 Index"* - no DEX jargon)
   - **1-Click Buy** (SOL or USDC → tokenized stock via Jupiter)
   - **Copy Blink** button for every asset
 
@@ -60,7 +60,7 @@ Browser (Next.js App Router + Tailwind + Solana Wallet Adapter)
 ### Security & Compliance Rules (Hackathon Requirements)
 - **Never expose `COINGECKO_API_KEY` to the browser.** All CoinGecko requests go through Next.js Route Handlers (`src/app/api/*`).
 - **CoinGecko Attribution:** Visible *"Powered by CoinGecko API"* attribution with link to `https://www.coingecko.com/en/api` in the footer and next to market data.
-- **`.env.example` only** in Git — never commit `.env.local` or real API keys.
+- **`.env.example` only** in Git - never commit `.env.local` or real API keys.
 
 ---
 
@@ -74,7 +74,7 @@ Browser (Next.js App Router + Tailwind + Solana Wallet Adapter)
 
 ---
 
-## 5. Submission Checklist (Superteam Earn — Consumer Apps)
+## 5. Submission Checklist (Superteam Earn - Consumer Apps)
 
 - [ ] **Live deployed URL** (Vercel) with working Demo Mode + real Solana wallet connect
 - [ ] **Public GitHub repository** with clean commit history

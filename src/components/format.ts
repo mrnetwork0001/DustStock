@@ -1,6 +1,6 @@
-/** Display helpers. Every helper returns "—" for missing data — never a made-up number. */
+/** Display helpers. Every helper returns "-" for missing data - never a made-up number. */
 
-export const DASH = "—";
+export const DASH = "-";
 
 export function formatUsd(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value)) return DASH;

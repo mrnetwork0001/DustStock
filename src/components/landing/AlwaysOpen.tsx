@@ -61,7 +61,7 @@ export function AlwaysOpen() {
         title="Open when Wall Street isn't"
       >
         The New York Stock Exchange is open {NYSE_HOURS_PER_WEEK} of the{" "}
-        {HOURS_PER_WEEK} hours in a week — about {NYSE_SHARE}%. Stock tokens on
+        {HOURS_PER_WEEK} hours in a week - about {NYSE_SHARE}%. Stock tokens on
         Solana can be traded during all of them.
       </SectionHeading>
 

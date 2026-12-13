@@ -151,7 +151,7 @@ export default function HomePage() {
           >
             <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
             <span>
-              Couldn&apos;t refresh prices just now — showing the last update.
+              Couldn&apos;t refresh prices just now - showing the last update.
             </span>
             <button
               type="button"
@@ -192,7 +192,7 @@ export default function HomePage() {
               <AlertCircle className="mx-auto h-6 w-6 text-amber-600" aria-hidden="true" />
               <p className="mt-2 text-sm font-medium text-zinc-800">{loadError}</p>
               <p className="mt-1 text-xs text-zinc-500">
-                Nothing is wrong with your wallet — we just can&apos;t show
+                Nothing is wrong with your wallet - we just can&apos;t show
                 prices at the moment.
               </p>
               <button

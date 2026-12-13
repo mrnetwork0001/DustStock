@@ -9,7 +9,7 @@ const STEPS = [
   },
   {
     title: "Approve",
-    body: "You confirm each trade in your own wallet — nothing moves without your say-so.",
+    body: "You confirm each trade in your own wallet - nothing moves without your say-so.",
   },
 ];
 
