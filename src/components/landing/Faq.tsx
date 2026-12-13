@@ -34,7 +34,7 @@ export function Faq() {
       <SectionHeading id="faq-title" title="Questions, answered plainly" />
       <div className="mt-4 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white">
         {FAQ.map((item) => (
-          <details key={item.q} className="group">
+          <details key={item.q} name="faq" className="group">
             <summary className="flex list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 text-sm font-semibold text-zinc-900 [&::-webkit-details-marker]:hidden">
               {item.q}
               <ChevronDown
