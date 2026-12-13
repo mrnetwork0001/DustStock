@@ -1,13 +1,15 @@
-import { Check } from "lucide-react";
 import type { StocksResponse } from "@/lib/types";
 import { CoinGeckoAttribution } from "../Attribution";
 import { TokenLogo } from "../TokenLogo";
 import { formatPct, formatUsd } from "../format";
+import { FlashPrice } from "../motion/FlashPrice";
+import { Label, Reveal, Words } from "../motion/Reveal";
 import { CtaButtons } from "./CtaButtons";
+import { Settle } from "./Settle";
 
 const TRUST_POINTS = [
-  "You approve every trade in your own wallet",
-  "Prices from CoinGecko, live",
+  "You approve every trade",
+  "Live prices from CoinGecko",
   "No DustStock fee",
 ];
 
@@ -23,128 +25,137 @@ export function Hero({ stocks, loadError, connected, onDemo, onConnect }: HeroPr
   const heroAssets = stocks
     ? stocks.assets.filter((a) => a.category !== "Stablecoin")
     : null;
+  const open = stocks?.marketStatus.wallStreetOpen;
 
   return (
-    <section className="grid items-center gap-8 lg:grid-cols-5 lg:gap-12">
-      <div className="fade-up lg:col-span-3">
-        {stocks && (
-          <p
-            className={`mb-4 inline-flex items-center gap-2 text-sm font-semibold ${
-              stocks.marketStatus.wallStreetOpen
-                ? "text-emerald-700"
-                : "text-amber-700"
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`h-2 w-2 rounded-full ${
-                stocks.marketStatus.wallStreetOpen
-                  ? "bg-emerald-500"
-                  : "bg-amber-500"
-              }`}
+    <section className="pt-6 sm:pt-10 lg:pt-14">
+      <div className="grid items-center gap-x-10 gap-y-14 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          {stocks ? (
+            <Label key="status" immediate dot={open ? "lime" : "warn"} className="max-w-md">
+              {open
+                ? "Wall Street is open. These trade around the clock."
+                : "Wall Street is closed. These trade anyway."}
+            </Label>
+          ) : (
+            <Label key="default" immediate dot="dust" className="max-w-md">
+              Stocks and gold, open 24/7
+            </Label>
+          )}
+
+          <h1 className="hero-title mt-6 text-balance font-display text-[2.7rem] font-normal leading-[1.02] tracking-[-0.025em] text-bone sm:text-6xl xl:text-7xl">
+            <Words immediate text="Turn" />
+            <Words
+              immediate
+              startIndex={1}
+              text="forgotten coins"
+              italic="forgotten coins"
+              italicClassName="accent-italic text-dust"
             />
-            {stocks.marketStatus.wallStreetOpen
-              ? "Wall Street is open. These trade around the clock."
-              : "Wall Street is closed. These trade anyway."}
+            <Words immediate startIndex={3} text="in your wallet into" />
+            <Words
+              immediate
+              startIndex={7}
+              text="Apple, NVIDIA, the S&P 500 or gold."
+              italic="Apple, NVIDIA, the S&P 500 or gold."
+              italicClassName="accent-italic text-lime"
+            />
+          </h1>
+
+          <p className="hero-late mt-6 max-w-lg text-base leading-relaxed text-mute sm:text-lg">
+            DustStock gathers the tiny leftover coins in your wallet, shows
+            what they&apos;re worth today, and turns them into one holding you
+            actually recognise.
           </p>
-        )}
-        <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-zinc-950 sm:text-5xl">
-          Turn forgotten coins in your wallet into{" "}
-          <span className="text-emerald-600">
-            Apple, NVIDIA, the S&amp;P 500 or gold.
-          </span>
-        </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-zinc-600">
-          Wallets fill up with tiny leftover coins that are too small to
-          bother selling one by one. DustStock gathers them up, shows what
-          they&apos;re worth today, and turns them into one holding you
-          actually recognise.
-        </p>
-        <CtaButtons
-          className="mt-6"
-          connected={connected}
-          onDemo={onDemo}
-          onConnect={onConnect}
-        />
-        <ul className="mt-5 flex flex-col gap-x-5 gap-y-1.5 text-xs font-medium text-zinc-600 sm:flex-row sm:flex-wrap">
-          {TRUST_POINTS.map((point) => (
-            <li key={point} className="inline-flex items-center gap-1.5">
-              <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
-              {point}
-            </li>
-          ))}
-        </ul>
+
+          <CtaButtons
+            className="hero-late hero-late-2 mt-8"
+            connected={connected}
+            onDemo={onDemo}
+            onConnect={onConnect}
+          />
+
+          <ul className="hero-late hero-late-3 mt-8 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center">
+            {TRUST_POINTS.map((point) => (
+              <li
+                key={point}
+                className="label-mono border-line sm:border-l sm:px-4 sm:first:border-l-0 sm:first:pl-0"
+              >
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="hero-late lg:col-span-5">
+          <Settle assets={heroAssets} unavailable={!stocks && !!loadError} />
+        </div>
       </div>
 
-      <aside
-        aria-label="Live prices"
-        className="fade-up fade-up-late rounded-3xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-5 lg:col-span-2"
-      >
-        <div className="flex items-center justify-between gap-3 px-1">
-          <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+      {/* What you can own: every asset with its live price. */}
+      <div className="mt-16 sm:mt-24">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <Label className="min-w-0 flex-1" as="h2">
             What you can own
-          </span>
+          </Label>
           <CoinGeckoAttribution />
         </div>
-        <ul className="mt-2 divide-y divide-zinc-100">
-          {heroAssets
-            ? heroAssets.map((a) => (
-                <li key={a.symbol}>
-                  <a
-                    href="#market"
-                    className="flex items-center gap-3 rounded-xl px-1 py-2.5 hover:bg-zinc-50"
-                  >
+        <ul className="own-strip mt-2">
+          {heroAssets ? (
+            heroAssets.map((a, i) => (
+              <Reveal as="li" key={a.symbol} index={i} className="own-cell">
+                <a href="#market" className="spotlight own-link">
+                  <span className="flex items-center gap-2.5">
                     <TokenLogo
                       src={a.iconUrl}
                       symbol={a.symbol}
-                      size={32}
+                      size={28}
                       accentColor={a.accentColor}
                     />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-zinc-900">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-bone">
                         {a.name}
                       </span>
-                      <span className="block text-xs text-zinc-500">
-                        {a.symbol}
-                      </span>
                     </span>
-                    <span className="tabular shrink-0 text-right">
-                      <span className="block text-sm font-semibold text-zinc-900">
-                        {formatUsd(a.priceUsd)}
-                      </span>
-                      <span
-                        className={`block text-xs font-medium ${
-                          a.change24h == null
-                            ? "text-zinc-400"
-                            : a.change24h >= 0
-                              ? "text-emerald-600"
-                              : "text-rose-600"
-                        }`}
-                      >
-                        {formatPct(a.change24h)}
-                      </span>
-                    </span>
-                  </a>
-                </li>
-              ))
-            : loadError
-              ? (
-                <li className="px-1 py-6 text-center text-sm text-zinc-500">
-                  Live prices are unavailable right now.
-                </li>
-              )
-              : Array.from({ length: 6 }).map((_, i) => (
-                <li key={i} className="flex items-center gap-3 px-1 py-2.5" aria-hidden="true">
-                  <span className="h-8 w-8 animate-pulse rounded-full bg-zinc-200" />
-                  <span className="flex-1 space-y-1.5">
-                    <span className="block h-3.5 w-28 animate-pulse rounded bg-zinc-200" />
-                    <span className="block h-3 w-12 animate-pulse rounded bg-zinc-100" />
                   </span>
-                  <span className="h-4 w-14 animate-pulse rounded bg-zinc-200" />
-                </li>
-              ))}
+                  <span className="mt-4 flex items-baseline justify-between gap-2">
+                    <FlashPrice value={a.priceUsd} className="num text-lg text-bone">
+                      {formatUsd(a.priceUsd)}
+                    </FlashPrice>
+                    <span
+                      className={`num text-xs ${
+                        a.change24h == null
+                          ? "text-faint"
+                          : a.change24h >= 0
+                            ? "text-up"
+                            : "text-down"
+                      }`}
+                    >
+                      {formatPct(a.change24h)}
+                    </span>
+                  </span>
+                </a>
+              </Reveal>
+            ))
+          ) : loadError ? (
+            <li className="col-span-full py-8 text-sm text-mute">
+              Live prices are unavailable right now.
+            </li>
+          ) : (
+            Array.from({ length: 5 }).map((_, i) => (
+              <li key={i} className="own-cell" aria-hidden="true">
+                <span className="own-link">
+                  <span className="flex items-center gap-2.5">
+                    <span className="skeleton h-7 w-7 rounded-full" />
+                    <span className="skeleton h-3.5 w-24 rounded" />
+                  </span>
+                  <span className="skeleton mt-4 block h-5 w-20 rounded" />
+                </span>
+              </li>
+            ))
+          )}
         </ul>
-      </aside>
+      </div>
     </section>
   );
 }
