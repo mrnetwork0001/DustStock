@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchSolanaOnchainPrices, fetchSolanaTokenInfo } from "@/lib/coingecko";
-import { devDetail } from "@/lib/http";
+import { enrichTokenNames, priceAndClassifyHoldings } from "@/lib/dust-scan";
+import { clientIp, devDetail, rateLimit } from "@/lib/http";
 import { DEMO_WALLET_ADDRESS, DEMO_WALLET_HOLDINGS } from "@/lib/demo-wallet";
 import {
   DEFAULT_MAX_DUST_USD,
   InvalidAddressError,
   RawSplHolding,
-  classifyTokenStatus,
   fetchWalletSplHoldings,
 } from "@/lib/solana";
-import { TOKENIZED_ASSETS } from "@/lib/tokens";
-import type { ApiError, DustResponse, ScannedDustToken } from "@/lib/types";
+import type { ApiError, DustResponse } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +17,15 @@ const MAX_PRICED_TOKENS = 300;
 /** Real names/logos are looked up for this many tokens, most valuable first. */
 const MAX_ENRICHED_TOKENS = 60;
 
-const KNOWN_ASSETS = new Map(TOKENIZED_ASSETS.map((a) => [a.mint, a]));
-
-function shortMint(mint: string): string {
-  return `${mint.slice(0, 4)}…${mint.slice(-4)}`;
-}
+/**
+ * Per-visitor limits. A real wallet scan can cost up to 10 CoinGecko calls on the Demo tier,
+ * and the app only scans on connect, on "scan again" and once after a sweep, so 10 a minute
+ * is far more than a person needs. The demo wallet is a fixed list of coins served from the
+ * shared price cache (at most one CoinGecko call per cache window however many visitors),
+ * so it only needs a loose limit.
+ */
+const SCANS_PER_MINUTE = 10;
+const DEMO_SCANS_PER_MINUTE = 60;
 
 function fail(status: number, body: ApiError) {
   return NextResponse.json(body, { status });
@@ -40,6 +42,18 @@ export async function GET(request: NextRequest) {
   const addressParam = (searchParams.get("address") ?? "").trim();
   const demo = searchParams.get("demo") === "true" || addressParam === DEMO_WALLET_ADDRESS;
   const maxDustUsd = parseMaxDustUsd(searchParams.get("maxDustUsd"));
+
+  const limit = demo
+    ? rateLimit(`dust-demo:${clientIp(request)}`, DEMO_SCANS_PER_MINUTE, 60_000)
+    : rateLimit(`dust:${clientIp(request)}`, SCANS_PER_MINUTE, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      {
+        error: "That's a lot of wallet checks in a short time. Please wait a minute and try again.",
+      } satisfies ApiError,
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+    );
+  }
 
   let holdings: RawSplHolding[];
   if (demo) {
@@ -64,70 +78,13 @@ export async function GET(request: NextRequest) {
 
   try {
     // Demo holdings go through exactly the same live pricing path as a real wallet.
-    const toPrice = holdings.slice(0, MAX_PRICED_TOKENS);
-    const notChecked = new Set(holdings.slice(MAX_PRICED_TOKENS).map((h) => h.mint));
-    const pricing = await fetchSolanaOnchainPrices(toPrice.map((h) => h.mint));
-    const failed = new Set(pricing.failedMints);
-
-    const tokens: ScannedDustToken[] = holdings.map((h) => {
-      const live = pricing.prices[h.mint];
-      const known = KNOWN_ASSETS.get(h.mint);
-      const priceUsd = live ? live.priceUsd : null;
-      const valueUsd = priceUsd !== null ? h.balance * priceUsd : 0;
-      const liquidityUsd = live?.liquidityUsd ?? null;
-
-      const verdict = classifyTokenStatus({
-        mint: h.mint,
-        priceUsd,
-        valueUsd,
-        liquidityUsd,
-        maxDustUsd,
-      });
-      const status = verdict.status;
-      let statusReason = verdict.statusReason;
-      // "We couldn't check" is not the same as "this token is worthless": say so honestly.
-      if (status === "dead" && priceUsd === null) {
-        if (failed.has(h.mint)) statusReason = "We couldn't check this token's price right now.";
-        else if (notChecked.has(h.mint)) {
-          statusReason = "Not checked: this wallet holds more tokens than we can price at once.";
-        }
-      }
-
-      return {
-        mint: h.mint,
-        symbol: known?.symbol ?? shortMint(h.mint),
-        name: known?.name ?? `Unknown token (${shortMint(h.mint)})`,
-        imageUrl: known?.iconUrl ?? null,
-        balance: h.balance,
-        rawAmount: h.rawAmount,
-        decimals: h.decimals,
-        tokenProgram: h.tokenProgram,
-        priceUsd,
-        valueUsd,
-        change24h: live?.change24h ?? null,
-        liquidityUsd,
-        status,
-        ...(statusReason ? { statusReason } : {}),
-      };
+    const { tokens, pricing } = await priceAndClassifyHoldings(holdings, {
+      maxDustUsd,
+      maxPricedTokens: MAX_PRICED_TOKENS,
     });
 
-    tokens.sort((a, b) => b.valueUsd - a.valueUsd);
-
     // Real symbol / name / logo for the tokens that matter most (cached for hours server-side).
-    const toEnrich = tokens
-      .filter((t) => !KNOWN_ASSETS.has(t.mint))
-      .slice(0, MAX_ENRICHED_TOKENS)
-      .map((t) => t.mint);
-    if (toEnrich.length > 0) {
-      const info = await fetchSolanaTokenInfo(toEnrich);
-      for (const token of tokens) {
-        const meta = info[token.mint];
-        if (!meta) continue;
-        token.symbol = meta.symbol;
-        token.name = meta.name;
-        token.imageUrl = meta.imageUrl;
-      }
-    }
+    await enrichTokenNames(tokens, MAX_ENRICHED_TOKENS);
 
     const sweepable = tokens.filter((t) => t.status === "sweepable");
     const body: DustResponse = {
