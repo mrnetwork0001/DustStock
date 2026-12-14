@@ -25,6 +25,11 @@ const PLACEHOLDER_KEYS = new Set(["", "your_coingecko_api_key_here", "changeme"]
 const SOLANA_NETWORK = "solana";
 const REQUEST_TIMEOUT_MS = 10_000;
 
+/** True when a real (non-placeholder) CoinGecko key is configured. Never exposes the key. */
+export function hasCoinGeckoKey(): boolean {
+  return !PLACEHOLDER_KEYS.has((process.env.COINGECKO_API_KEY ?? "").trim().toLowerCase());
+}
+
 function getConfig() {
   const rawKey = (process.env.COINGECKO_API_KEY ?? "").trim();
   const hasKey = !PLACEHOLDER_KEYS.has(rawKey.toLowerCase());
