@@ -1,0 +1,116 @@
+/* Insight lines for the sweeper: wallet health strip + past-move "what if".
+   Self-contained; colours come from the theme tokens in globals.css. */
+
+/* ------------------------------------------------------ wallet health */
+.si-health {
+  display: grid;
+  gap: 0.7rem;
+}
+
+/* Keeps a swatch glued to the number that follows it when the sentence wraps. */
+.si-clause {
+  white-space: nowrap;
+}
+
+.si-swatch {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.4em;
+  border-radius: 2px;
+  vertical-align: 0.06em;
+}
+
+.si-swatch[data-group="sweepable"],
+.si-seg[data-group="sweepable"] {
+  background: var(--color-dust);
+}
+.si-swatch[data-group="core"],
+.si-seg[data-group="core"] {
+  background: var(--color-mute);
+}
+.si-swatch[data-group="dead"],
+.si-seg[data-group="dead"] {
+  background: color-mix(in srgb, var(--color-faint) 62%, transparent);
+}
+
+.si-strip {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+}
+
+/* flex-grow is set inline from the real count; the min width keeps a group of 1 in 131 visible. */
+.si-seg {
+  flex-basis: 0;
+  min-width: 6px;
+  border-radius: 2px;
+  transform-origin: left center;
+  animation: si-settle 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes si-settle {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* ------------------------------------------------------------ what if */
+.si-whatif {
+  position: relative;
+  padding-left: 0.875rem;
+  animation: si-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* A quiet rule in the direction's colour; it draws downward once. */
+.si-whatif::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  bottom: 0.3em;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--color-faint);
+  transform-origin: top center;
+  animation: si-rule 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+.si-whatif[data-tone="up"]::before {
+  background: var(--color-up);
+}
+.si-whatif[data-tone="down"]::before {
+  background: var(--color-down);
+}
+
+@keyframes si-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes si-rule {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .si-seg,
+  .si-whatif,
+  .si-whatif::before {
+    animation: none !important;
+  }
+}
