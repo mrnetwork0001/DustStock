@@ -441,10 +441,8 @@ export function DustSweeper({
     [tokens]
   );
   const dead = useMemo(() => tokens.filter((t) => t.status === "dead"), [tokens]);
-  const coreCount = useMemo(
-    () => tokens.filter((t) => t.status === "core").length,
-    [tokens]
-  );
+  const core = useMemo(() => tokens.filter((t) => t.status === "core"), [tokens]);
+  const coreCount = core.length;
 
   const assets: StockMarketItem[] = useMemo(
     () => stocks?.assets ?? [],
@@ -1538,13 +1536,41 @@ export function DustSweeper({
             )}
 
             {coreCount > 0 && (
-              <p className="flex items-start gap-2.5 pt-1 text-xs leading-relaxed text-mute">
-                <span aria-hidden="true" className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-lime" />
-                <span>
-                  Your {coreCount} larger {coreCount === 1 ? "holding is" : "holdings are"}{" "}
-                  left untouched - only small leftovers are listed here.
-                </span>
-              </p>
+              <details className="group rounded-[var(--radius-tile)] border border-line">
+                <summary className="flex min-h-11 list-none items-center justify-between gap-2 rounded-[var(--radius-tile)] px-4 py-2.5 text-xs font-semibold text-mute [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center gap-2.5">
+                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-lime" />
+                    Your main holdings, left untouched ({coreCount})
+                  </span>
+                  <ChevronDown
+                    className="h-4 w-4 text-faint transition group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <ul className="divide-y divide-line border-t border-line px-4">
+                  {core.map((t) => (
+                    <li key={t.mint} className="rise-in flex items-center gap-3 py-2.5">
+                      <TokenLogo src={t.imageUrl} symbol={t.symbol} size={28} />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-xs font-semibold text-bone">
+                          {t.symbol}{" "}
+                          <span className="font-normal text-faint">{t.name}</span>
+                        </div>
+                        <div className="text-xs text-faint">
+                          {t.statusReason || "A larger holding, not dust. Left alone."}
+                        </div>
+                      </div>
+                      <div className="num shrink-0 text-right text-xs text-mute">
+                        {t.priceUsd != null ? formatUsd(t.valueUsd) : "-"}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <p className="border-t border-line px-4 py-2.5 text-xs leading-relaxed text-faint">
+                  The sweeper never touches these. Only small leftovers can be
+                  converted here.
+                </p>
+              </details>
             )}
 
             {dust.pricingAvailable && dead.length > 0 && (
@@ -1576,6 +1602,10 @@ export function DustSweeper({
                       </div>
                       <div className="num shrink-0 text-right text-xs text-faint">
                         {t.priceUsd != null ? formatUsd(t.valueUsd) : "-"}
+                        {/* A price with almost no buyers behind it is not money you could get. */}
+                        {t.priceUsd != null && t.valueUsd >= 0.5 && (
+                          <div className="font-sans text-[11px] text-faint">on paper only</div>
+                        )}
                       </div>
                     </li>
                   ))}
