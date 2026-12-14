@@ -91,6 +91,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#0a0f0d",
   colorScheme: "dark",
+  // Lets the page reach under the iPhone home indicator; the tab bar pads itself back out.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
