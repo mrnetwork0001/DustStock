@@ -137,7 +137,7 @@ const CLAUSE_TEXT: Record<HealthGroup, { one: string; many: string; only: string
     one: "can't be sold right now",
     many: "can't be sold right now",
     only: "It can't be sold right now",
-    all: "All of them can't be sold right now",
+    all: "None of them can be sold right now",
   },
   core: {
     one: "is one of your main holdings",
