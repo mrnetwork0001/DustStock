@@ -71,6 +71,15 @@ Why CoinGecko matters here: wallets usually cannot price obscure long-tail token
   - `POST /api/actions/stock/[symbol]?amountUsd=10` with `{ "account": "<wallet address>" }` returns `{ type: "transaction", transaction, message }`, a ready-to-sign SOL to tokenized stock swap.
   - `OPTIONS` and every response carry the Actions CORS headers plus `X-Action-Version` and `X-Blockchain-Ids` (Solana mainnet).
   - Amounts are limited to $1 to $1,000 and the wallet address is validated before anything is built.
+- **Sweep Blink (a second Action that does the sweep itself).**
+  - `GET /api/actions/sweep/[symbol]` returns a card with one button, "Sweep my coins". It cannot know the wallet yet, so it shows no amounts.
+  - `POST /api/actions/sweep/[symbol]` with `{ "account": "<wallet address>" }` scans that wallet on the server with the same code as `/api/dust` (`src/lib/dust-scan.ts`), picks the most valuable sweepable coin and returns one ready-to-sign swap of that coin into the chosen stock.
+  - A Blink signs one transaction at a time, so the response uses the Actions spec's action chaining: `links.next` is a `post` callback. After each swap the callback returns a card that names the next coin, and at the end a `completed` card.
+  - A coin is only called "swapped" after the server reads that transaction from Solana and sees that your wallet signed it, it succeeded, the coin went down and the stock went up (`src/lib/swap-verify.ts`). Anything else is reported as "could not confirm".
+  - Each later step swaps exactly the coin its card named. If that coin can no longer be swapped at a fair price, the step is refused; another coin is never put in its place.
+  - Same safety rules as the in-app sweep: only coins classed as sweepable, the price-impact cap, Jupiter's dynamic slippage with a 3% ceiling, a capped priority fee, and a coin is skipped if the quote would keep less than 90% of its CoinGecko value. If CoinGecko has no live price for the coin or for the stock, nothing is built.
+  - Always left alone (in the app and in the Blink): SOL, digital dollars (USDC, USDT, PYUSD, USDS), tokenized stocks (any xStock), staked SOL (JitoSOL, mSOL, bSOL, JupSOL, INF) and any coin worth more than $25.
+  - Limits that protect the CoinGecko quota: 3 wallet scans per minute and 12 per hour per visitor, at most 59 coins priced per scan (with the stock that is 60 addresses, 2 CoinGecko calls on the Demo tier), at most 6 coins swept per visit, and one shared budget of 24 worst-case CoinGecko calls per minute across all visitors. The steps after the first carry a signed list of the coins already found, so they reprice only those few coins from the cache instead of scanning the wallet again. A sweep link stops working 30 minutes after it started.
 
 ---
 
@@ -135,6 +144,30 @@ curl -i -X POST "https://<deployed-domain>/api/actions/stock/NVDAx?amountUsd=5" 
 
 The shareable page `https://<deployed-domain>/stock/NVDAx` maps to the same Action through `actions.json`.
 
+### The Sweep Blink
+
+1. Open:
+   `https://dial.to/?action=solana-action:https://<deployed-domain>/api/actions/sweep/NVDAx`
+   Swap `NVDAx` for any other supported symbol.
+2. You should see the card "Sweep your forgotten coins into NVIDIA xStock (NVDAx)" with one button, `Sweep my coins`.
+3. Connect a wallet that holds a few small leftover coins (each worth between $0.50 and $25) and press the button. Your wallet shows one swap, for your most valuable small coin. Nothing is sent until you approve it.
+4. After that swap confirms, the card changes to the next coin (`Sweep <coin>`). Approve as many as you like, or stop at any time. When there is nothing left, the card ends with a plain summary: which swaps were checked on Solana, which could not be confirmed, and which coins were skipped.
+5. A wallet with nothing to sweep gets a plain message instead of a transaction, and nothing is sent.
+
+Quick checks from a terminal:
+
+```bash
+# The card
+curl -i https://<deployed-domain>/api/actions/sweep/NVDAx
+
+# Scan the wallet and get one ready-to-sign swap, plus links.next for the following step
+curl -i -X POST "https://<deployed-domain>/api/actions/sweep/NVDAx" \
+  -H "Content-Type: application/json" \
+  -d '{"account":"<your wallet address>"}'
+```
+
+Wallet scans through this link are limited to 3 per minute per visitor, so wait a minute if you see "You're going a little fast".
+
 ---
 
 ## Data integrity
@@ -175,6 +208,7 @@ src/app/api/dust/route.ts                    Scan + price a wallet (or the Demo 
 src/app/api/stocks/route.ts                  Live tokenized stock prices
 src/app/api/swap/route.ts                    Quote / build a swap
 src/app/api/actions/stock/[symbol]/route.ts  Solana Action (Blink) endpoint
+src/app/api/actions/sweep/[symbol]/route.ts  Sweep Blink: chained Action, one swap per coin
 src/app/stock/[symbol]/page.tsx              Shareable page per asset
 public/actions.json                          Solana Actions discovery file
 ```
