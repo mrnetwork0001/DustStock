@@ -5,6 +5,38 @@ export type { AssetCategory, TokenizedAsset };
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
+/**
+ * Dollar-pegged coins people hold on purpose. They are never treated as leftover dust,
+ * however small the balance. Mints checked against Jupiter's verified list on 2026-12-14.
+ */
+export const DIGITAL_DOLLAR_MINTS: ReadonlySet<string> = new Set([
+  USDC_MINT,
+  "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", // USDT
+  "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo", // PYUSD
+  "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA", // USDS
+]);
+
+/**
+ * Staked SOL people hold on purpose because it earns staking rewards. Never treated as
+ * leftover dust, however small the balance. Each mint was checked on 2026-12-14 against
+ * Jupiter's token search (lite-api.jup.ag/tokens/v2/search): isVerified true, expected symbol.
+ */
+export const STAKED_SOL_MINTS: ReadonlySet<string> = new Set([
+  "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn", // JitoSOL
+  "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So", // mSOL
+  "bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1", // bSOL
+  "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v", // JupSOL
+  "5oVNBeEEQvYi1cX3ir8Dx5n1P7pdxydbGF2X4TxVusJm", // INF
+]);
+
+/**
+ * Every Backed xStock mint starts with the vanity prefix "Xs", including the many we don't
+ * list. Anything with that prefix is treated as a tokenized stock and never swept.
+ */
+export function looksLikeXStockMint(mint: string): boolean {
+  return mint.startsWith("Xs");
+}
+
 export const TOKEN_PROGRAM_ADDRESS = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 export const TOKEN_2022_PROGRAM_ADDRESS = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 

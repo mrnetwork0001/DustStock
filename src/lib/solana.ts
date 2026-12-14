@@ -3,8 +3,10 @@ import {
   SOL_MINT,
   TOKEN_2022_PROGRAM_ADDRESS,
   TOKEN_PROGRAM_ADDRESS,
-  USDC_MINT,
+  DIGITAL_DOLLAR_MINTS,
+  STAKED_SOL_MINTS,
   isTokenizedAssetMint,
+  looksLikeXStockMint,
 } from "./tokens";
 import type { DustStatus, MarketHoursStatus, ScannedDustToken } from "./types";
 
@@ -277,7 +279,7 @@ export function classifyTokenStatus(input: ClassifyInput): Classification {
   const { mint, priceUsd, valueUsd, liquidityUsd } = input;
   const maxDustUsd = input.maxDustUsd ?? DEFAULT_MAX_DUST_USD;
 
-  if (mint === USDC_MINT) {
+  if (DIGITAL_DOLLAR_MINTS.has(mint)) {
     return { status: "core", statusReason: "Digital dollars, already steady. Left alone." };
   }
   if (mint === SOL_MINT) {
@@ -285,6 +287,12 @@ export function classifyTokenStatus(input: ClassifyInput): Classification {
   }
   if (isTokenizedAssetMint(mint)) {
     return { status: "core", statusReason: "Already one of your stocks. Left alone." };
+  }
+  if (looksLikeXStockMint(mint)) {
+    return { status: "core", statusReason: "Looks like a tokenized stock. Left alone." };
+  }
+  if (STAKED_SOL_MINTS.has(mint)) {
+    return { status: "core", statusReason: "Staked SOL, which is earning for you. Left alone." };
   }
   if (priceUsd === null || !(priceUsd > 0)) {
     return { status: "dead", statusReason: "No active market found, so it can't be sold." };
