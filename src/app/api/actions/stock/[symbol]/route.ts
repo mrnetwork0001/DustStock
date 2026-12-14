@@ -60,6 +60,13 @@ function actionError(message: string, status: number) {
   return json({ message }, status);
 }
 
+/** Never repeat an arbitrary path segment on a card: only a short, plain ticker is echoed. */
+function unknownAssetMessage(symbol: string): string {
+  return /^[A-Za-z0-9]{1,10}$/.test(symbol)
+    ? `We don't have an asset called "${symbol}" on DustStock.`
+    : "We don't have that asset on DustStock.";
+}
+
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(:\d+)?$/i;
 
 /**
@@ -132,7 +139,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
   const { symbol } = await context.params;
   const asset = findTokenizedAsset(symbol);
   if (!asset) {
-    return actionError(`We don't have an asset called "${symbol}" on DustStock.`, 404);
+    return actionError(unknownAssetMessage(symbol), 404);
   }
 
   // Live price from CoinGecko. If it is unavailable we show no price at all.
@@ -206,7 +213,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
   const { symbol } = await context.params;
   const asset = findTokenizedAsset(symbol);
   if (!asset) {
-    return actionError(`We don't have an asset called "${symbol}" on DustStock.`, 404);
+    return actionError(unknownAssetMessage(symbol), 404);
   }
 
   const limit = rateLimit(`blink:${clientIp(request)}`, 30, 60_000);
