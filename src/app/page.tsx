@@ -8,6 +8,7 @@ import { Header } from "@/components/Header";
 import { DustSweeper } from "@/components/DustSweeper";
 import { StockMarket } from "@/components/StockMarket";
 import { Footer } from "@/components/Footer";
+import { MobileTabBar } from "@/components/MobileTabBar";
 import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { AlwaysOpen } from "@/components/landing/AlwaysOpen";
@@ -115,7 +116,7 @@ export default function HomePage() {
   }, [loadMarket]);
 
   return (
-    <div id="top" className="relative flex min-h-screen flex-col">
+    <div id="top" className="has-tabbar relative flex min-h-screen flex-col">
       <Header
         demoMode={demoMode}
         locked={locked}
@@ -240,6 +241,7 @@ export default function HomePage() {
       </main>
 
       <Footer />
+      <MobileTabBar />
     </div>
   );
 }
