@@ -111,7 +111,7 @@ export interface HealthClause {
   count: number;
   /** When true the count is shown as a number before `text`; otherwise `text` stands alone */
   showCount: boolean;
-  /** e.g. "are worth nothing right now" or "All of them are worth nothing right now" */
+  /** e.g. "can't be sold right now" or "None of them can be sold right now" */
   text: string;
   /** e.g. "$4.12" for the sweepable group; shown in brackets after the text */
   amount: string | null;
@@ -134,10 +134,10 @@ function count(n: number): number {
 
 const CLAUSE_TEXT: Record<HealthGroup, { one: string; many: string; only: string; all: string }> = {
   dead: {
-    one: "is worth nothing right now",
-    many: "are worth nothing right now",
-    only: "It is worth nothing right now",
-    all: "All of them are worth nothing right now",
+    one: "can't be sold right now",
+    many: "can't be sold right now",
+    only: "It can't be sold right now",
+    all: "All of them can't be sold right now",
   },
   core: {
     one: "is one of your main holdings",
@@ -194,7 +194,7 @@ export function walletHealthSummary(
     };
   });
 
-  // "All of them are worth nothing" already says it, so the closing line is only added when
+  // "None of them can be sold" already says it, so the closing line is only added when
   // main holdings are in the mix.
   const tail =
     groups.sweepable === 0 && groups.core > 0 ? "Nothing is worth sweeping right now." : null;
