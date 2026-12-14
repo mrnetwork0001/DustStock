@@ -21,10 +21,10 @@ const ASSOCIATED_TOKEN_PROGRAM_ID = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xW
 /* ------------------------------------------------------------------ */
 
 export function getSolanaRpcUrl(): string {
-  // SOLANA_RPC_URL (server-only) wins so a paid RPC key never has to be public.
+  // Server-only on purpose: the browser reaches the network through /api/rpc, so a paid
+  // RPC key is never public.
   return (
     process.env.SOLANA_RPC_URL?.trim() ||
-    process.env.NEXT_PUBLIC_SOLANA_RPC_URL?.trim() ||
     "https://api.mainnet-beta.solana.com"
   );
 }
