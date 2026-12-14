@@ -9,7 +9,7 @@ Read `SPEC.md` first for the full product and judging strategy.
 ```bash
 npm install
 cp .env.example .env.local
-# Add your COINGECKO_API_KEY (Demo or Analyst/Pro) and NEXT_PUBLIC_SOLANA_RPC_URL
+# Add your COINGECKO_API_KEY (Demo or Analyst/Pro) and SOLANA_RPC_URL (server-only; the browser uses /api/rpc)
 npm run dev
 ```
 

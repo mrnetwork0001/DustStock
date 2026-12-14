@@ -100,7 +100,7 @@ Edit `.env.local`:
 | :--- | :--- | :--- |
 | `COINGECKO_API_KEY` | yes | Your CoinGecko API key. Server-side only. |
 | `COINGECKO_API_TIER` | yes | `demo` for a free Demo key, `pro` for Analyst / Lite / Pro keys. |
-| `NEXT_PUBLIC_SOLANA_RPC_URL` | yes | A Solana mainnet RPC URL. `https://api.mainnet-beta.solana.com` works for a quick try but is heavily rate-limited; a dedicated RPC provider is recommended for wallet scans. |
+| `SOLANA_RPC_URL` | yes | A Solana mainnet RPC URL, kept on the server (the browser goes through `/api/rpc`, so a provider key is never public). `https://api.mainnet-beta.solana.com` works for a quick try but is heavily rate-limited; a dedicated RPC provider is recommended for wallet scans. |
 | `NEXT_PUBLIC_APP_URL` | yes | Public URL of the app, e.g. `http://localhost:3000` locally or your deployed `https://` URL. Used for share links, Blink URLs and social preview images. |
 | `JUPITER_API_BASE` | no | Override for the Jupiter Swap API base URL. Defaults to `https://lite-api.jup.ag/swap/v1`. |
 | `JUPITER_API_KEY` | no | Jupiter API key, only needed if you point `JUPITER_API_BASE` at a keyed Jupiter endpoint. |
