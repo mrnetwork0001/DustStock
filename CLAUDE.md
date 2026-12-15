@@ -54,10 +54,10 @@ claude mcp add --transport http coingecko-docs https://docs.coingecko.com/mcp
 3. **End-to-End Test Jupiter Swaps & Dust Sweep:**
    - Test a real small swap on Solana mainnet (e.g. $1 dust → tokenized stock or USDC) and ensure clear toast/status feedback with Solscan tx link.
    - Handle sequential signing cleanly when sweeping multiple dust tokens (with a progress stepper: `Signing 1 of 3...`).
-4. **Verify Solana Blinks on `dial.to`:**
+4. **Verify Solana Blinks on the app's own pages:**
    - Deploy to Vercel.
-   - Test `https://dial.to/?action=solana-action:https://<your-vercel-domain>/api/actions/stock/NVDAx`.
-   - Ensure `public/actions.json` and CORS headers pass `dial.to` validation with zero errors.
+   - Test `https://<your-vercel-domain>/stock/NVDAx` and `https://<your-vercel-domain>/sweep/NVDAx` (the app shows its own Blink cards with `src/components/app/ActionCard.tsx`).
+   - Optional second viewer, when available: `https://dial.to/?action=solana-action:https://<your-vercel-domain>/api/actions/stock/NVDAx`. Keep `public/actions.json` and the CORS headers valid for it.
 5. **Polish & Submission Assets:**
    - Take 3–4 crisp screenshots/GIFs and add them to `README.md`.
    - Record a ≤ 3-minute demo video (YouTube/Loom/X).

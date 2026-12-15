@@ -15,7 +15,7 @@
    - **Zero-jargon consumer UX** (Robinhood / Apple Stocks feel - built for *"Could someone new to crypto use it without help?"*).
    - **Uses BOTH halves of CoinGecko's "Long Tail" theme:** 51M+ long-tail onchain Solana tokens *and* tokenized stocks/ETFs/commodities.
    - **Real Solana depth:** Wallet Adapter, live SPL token account scanning, Jupiter swap routing, and real **Solana Actions / Blinks** (`actions.json` + `/api/actions/stock/[symbol]`).
-   - **Judge-friendly:** Includes a **1-click Demo Wallet mode** so judges without dust can experience the entire flow in 10 seconds, plus a live `dial.to` Blink preview.
+   - **Judge-friendly:** Includes a **1-click Demo Wallet mode** so judges without dust can experience the entire flow in 10 seconds, plus live Blink pages that DustStock shows itself (`/stock/NVDAx`, `/sweep/NVDAx`).
 
 ---
 
@@ -43,7 +43,7 @@
   - `public/actions.json` mapping `/stock/*` → `/api/actions/stock/*`
   - `GET /api/actions/stock/[symbol]` returning Action metadata (title, live CoinGecko price in description, icon, and action buttons: `Buy $5`, `Buy $10`, `Buy $25`, `Custom $`)
   - `POST /api/actions/stock/[symbol]` accepting `{ account }` + `?amount=10`, building a Jupiter swap transaction (SOL → target tokenized stock), and returning `{ transaction, message }` with proper Solana Actions CORS headers (`Access-Control-Allow-Origin: *`, `X-Action-Version`, `X-Blockchain-Ids`).
-- Verifiable live on `https://dial.to/?action=solana-action:<deployed-url>/api/actions/stock/NVDAx`.
+- Verifiable live on DustStock's own pages, `https://duststock.vercel.app/stock/NVDAx` and `https://duststock.vercel.app/sweep/NVDAx` (and, when available, on `https://dial.to/?action=solana-action:<deployed-url>/api/actions/stock/NVDAx`).
 
 ---
 
@@ -87,5 +87,5 @@ Browser (Next.js App Router + Tailwind + Solana Wallet Adapter)
   1. Connecting wallet (or Demo Mode) → scanning long-tail dust priced by CoinGecko
   2. Sweeping dust into tokenized S&P 500 / NVDA
   3. Opening the 24/7 Tokenized Stock market while Wall Street is closed
-  4. Pasting a DustStock Blink URL into `dial.to` and triggering a 1-click buy
+  4. Opening a DustStock Blink page (`/stock/NVDAx`) and triggering a 1-click buy
 - [ ] **Attribution:** CoinGecko API attributed wherever market data is displayed
