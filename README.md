@@ -63,6 +63,7 @@ Why CoinGecko matters here: wallets usually cannot price obscure long-tail token
 ## How Solana is used
 
 - **Wallet connection.** Solana Wallet Adapter (`src/components/WalletProvider.tsx`) for standard Solana wallets such as Phantom and Solflare.
+  - **Which wallet to test with:** use **Phantom**. As of 15 Dec 2026, Solflare's site scanner blocks approval requests from this new address ("Scam site detected") on both its extension and phone app, although the address is on no public blocklist and the same Jupiter swap goes through in Phantom. Scanning, previews and the demo wallet all work in Solflare; only the final approval is stopped, and the app says so when Solflare is connected.
 - **On-chain wallet scan.** `src/lib/solana.ts` reads the wallet's token accounts straight from a Solana RPC node, covering both the classic SPL Token program and Token-2022.
 - **Swaps through Jupiter.** `src/lib/jupiter.ts` asks Jupiter's Swap API (`https://lite-api.jup.ag/swap/v1`, `/quote` then `/swap`) for a route and an unsigned transaction. The user's own wallet signs and sends it; the app never holds keys or funds.
 - **Solana Actions / Blinks.**

@@ -1,5 +1,6 @@
 "use client";
 
+import { WalletNotice } from "./app/WalletNotice";
 import dynamic from "next/dynamic";
 import { LogoMark, Wordmark } from "./landing/LogoMark";
 import { ScrollProgress } from "./motion/ScrollProgress";
@@ -82,6 +83,7 @@ export function Header({
           </div>
         </div>
       </div>
+      <WalletNotice />
       <ScrollProgress />
     </header>
   );

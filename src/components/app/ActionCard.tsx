@@ -14,6 +14,7 @@
  *
  * Every word and number about a trade on this card comes from the server's response.
  */
+import { WalletNotice } from "./WalletNotice";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
@@ -366,6 +367,7 @@ export function ActionCard({
 
   return (
     <section className={`ac-card panel-inset p-4 sm:p-5 ${className}`} aria-busy={working}>
+      <WalletNotice className="mb-4 rounded-lg border" />
       <div key={`${card.type}:${card.title}`} className="ac-enter">
         <div className="flex items-start gap-3">
           {card.icon && isHttpUrl(card.icon) && !iconFailed ? (
