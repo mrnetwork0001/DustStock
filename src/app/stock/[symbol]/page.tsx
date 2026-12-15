@@ -1,8 +1,10 @@
 /**
  * Shareable page for one tokenized asset, e.g. /stock/NVDAx.
  *
- * `public/actions.json` maps `/stock/*` to `/api/actions/stock/*`, so pasting this page's
- * link into a Blink-aware app (X with a Blinks wallet, dial.to) shows the buy card.
+ * The page shows the buy card itself (ActionCard, our own client for the Action at
+ * /api/actions/stock/<symbol>), so the link works anywhere, with no outside viewer.
+ * `public/actions.json` also maps `/stock/*` to `/api/actions/stock/*`, so apps and wallets
+ * that understand Solana Blinks can show the same card in place.
  * Server component: the CoinGecko key never leaves the server.
  */
 import type { Metadata } from "next";
@@ -14,7 +16,10 @@ import { getWallStreetStatus } from "@/lib/solana";
 import { findTokenizedAsset } from "@/lib/tokens";
 import { CoinGeckoAttribution } from "@/components/Attribution";
 import { TokenLogo } from "@/components/TokenLogo";
+import { ActionCard } from "@/components/app/ActionCard";
+import { WalletButton } from "@/components/app/WalletButton";
 import { LogoMark, Wordmark } from "@/components/landing/LogoMark";
+import { siteOrigins } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
@@ -89,21 +94,22 @@ export default async function StockPage({ params }: PageProps) {
 
   const wallStreet = getWallStreetStatus();
   const origin = await getOrigin();
-  const actionUrl = `${origin}/api/actions/stock/${encodeURIComponent(asset.symbol)}`;
-  const dialUrl = `https://dial.to/?action=${encodeURIComponent(`solana-action:${actionUrl}`)}`;
   const shareUrl = `${origin}/stock/${encodeURIComponent(asset.symbol)}`;
 
   return (
     <main className="relative flex min-h-screen items-center justify-center px-4 py-12">
       <div className="fade-up w-full max-w-md">
-        <Link
-          href="/"
-          className="logo-hover mb-8 inline-flex items-center gap-2.5 rounded-xl"
-          aria-label="Back to DustStock"
-        >
-          <LogoMark size={24} />
-          <Wordmark />
-        </Link>
+        <div className="mb-8 flex items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="logo-hover inline-flex items-center gap-2.5 rounded-xl"
+            aria-label="Back to DustStock"
+          >
+            <LogoMark size={24} />
+            <Wordmark />
+          </Link>
+          <WalletButton />
+        </div>
 
         <div className="panel spotlight p-6 sm:p-7">
           <div className="flex items-center gap-4">
@@ -165,9 +171,10 @@ export default async function StockPage({ params }: PageProps) {
           </p>
 
           <div className="mt-6 grid gap-3">
-            <a href={dialUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
-              Buy {asset.symbol} with one click
-            </a>
+            <ActionCard
+              actionPath={`/api/actions/stock/${encodeURIComponent(asset.symbol)}`}
+              siteOrigins={siteOrigins()}
+            />
             <Link href="/" className="btn-ghost">
               Open DustStock
             </Link>
@@ -180,8 +187,8 @@ export default async function StockPage({ params }: PageProps) {
               {shareUrl}
             </p>
             <p className="mt-3 text-xs leading-relaxed text-mute">
-              Anyone who opens it in a wallet or app that supports Solana Blinks can buy{" "}
-              {asset.symbol} right from the post.
+              Anyone who opens it lands on this page and can buy {asset.symbol} with their own
+              wallet. Apps that support Solana Blinks can show the same buttons right in the post.
             </p>
           </div>
         </div>
