@@ -90,7 +90,7 @@ Why CoinGecko matters here: wallets usually cannot price obscure long-tail token
 Requirements: Node.js 18.18 or newer, and a CoinGecko API key (the free Demo key works: <https://www.coingecko.com/en/api>).
 
 ```bash
-git clone <repo-url>   # TODO: replace with the public repository URL
+git clone https://github.com/mrnetwork0001/DustStock.git
 cd DustStock
 npm install
 cp .env.example .env.local
@@ -193,12 +193,25 @@ Tokenized stocks are issued by third parties and track the price of the underlyi
 
 ## Screenshots
 
-> **TODO before submission:** add 3 to 4 screenshots or GIFs here.
->
-> - TODO: Demo Wallet scan with priced leftovers
-> - TODO: Sweep preview into a tokenized stock
-> - TODO: 24/7 market section
-> - TODO: Blink card on dial.to
+**Demo wallet: every leftover priced, and what it would become**
+
+![The sweeper in demo mode: five leftover coins priced by CoinGecko, about to become S&P 500 xStock](docs/screenshots/sweeper.png)
+
+**A real sweep on Solana mainnet (15 Dec 2026): Bonk into NVIDIA xStock, with its receipt**
+
+![The receipt after a real mainnet sweep](docs/screenshots/real-sweep-receipt.png)
+
+[View this transaction on Solscan](https://solscan.io/tx/2pjkjxHQ2a2ipNDnn5Q8XKTzYTWSXm9ApwdABWpGf4Go73qgz4CGC6RRGHR3ovZrWFTtHtB4UQz5P5bbUEipD9Mi)
+
+**The market: each stock's price on Solana next to CoinGecko's reference price**
+
+![The market section with live prices, reference prices and available liquidity](docs/screenshots/market.png)
+
+**A share link (Blink) page, and the phone layout**
+
+![The Buy NVIDIA xStock Blink page](docs/screenshots/blink_stock.png)
+
+<img src="docs/screenshots/phone.png" alt="DustStock on a phone" width="320" />
 
 ---
 
