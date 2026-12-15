@@ -379,7 +379,7 @@ function StockCard({
           >
             preview
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            <span className="sr-only"> the share link for {asset.symbol} (opens dial.to)</span>
+            <span className="sr-only"> the share link for {asset.symbol} (opens its page in a new tab)</span>
           </a>
         )}
       </p>

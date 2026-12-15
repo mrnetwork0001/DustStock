@@ -5,6 +5,10 @@
       "apiPath": "/api/actions/stock/*"
     },
     {
+      "pathPattern": "/sweep/*",
+      "apiPath": "/api/actions/sweep/*"
+    },
+    {
       "pathPattern": "/api/actions/sweep/*",
       "apiPath": "/api/actions/sweep/*"
     },

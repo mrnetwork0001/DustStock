@@ -61,7 +61,7 @@ export function BlinkSection({ stocks }: { stocks: StocksResponse | null }) {
             >
               Try a live one
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only"> (opens dial.to)</span>
+              <span className="sr-only"> (opens the NVIDIA page in a new tab)</span>
             </a>
           )}
           <button type="button" onClick={copy} className="btn-ghost">

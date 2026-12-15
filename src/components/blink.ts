@@ -1,15 +1,17 @@
-/** dial.to link that renders this app's Solana Action for a stock as a shareable "Blink". */
+/**
+ * Shareable link for a stock: this site's own page, which shows the "buy with SOL" card
+ * (our Solana Action at /api/actions/stock/<symbol>) and runs it with the visitor's wallet.
+ */
 export function blinkUrl(symbol: string): string {
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  return `https://dial.to/?action=solana-action:${encodeURIComponent(
-    `${origin}/api/actions/stock/${symbol}`
-  )}`;
+  return `${origin}/stock/${encodeURIComponent(symbol)}`;
 }
 
-/** dial.to link for the "Sweep your forgotten coins into <stock>" Blink (one swap per coin, chained). */
+/**
+ * Shareable link for "Sweep your leftover coins into <stock>": this site's own page for the
+ * Action at /api/actions/sweep/<symbol> (one swap per coin, one approval each).
+ */
 export function sweepBlinkUrl(symbol: string): string {
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  return `https://dial.to/?action=solana-action:${encodeURIComponent(
-    `${origin}/api/actions/sweep/${symbol}`
-  )}`;
+  return `${origin}/sweep/${encodeURIComponent(symbol)}`;
 }

@@ -83,7 +83,7 @@ export function ShareSweep({
           >
             preview
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            <span className="sr-only"> the sweep link for {name} (opens dial.to)</span>
+            <span className="sr-only"> the sweep link for {name} (opens its page in a new tab)</span>
           </a>
         )}
       </p>
