@@ -222,3 +222,114 @@ export async function executeSwap(
   }
   return executeTransaction(swap.swapTransaction, connection, sendTransaction, onSent);
 }
+
+/* ------------------------------------------------- one approval for several trades */
+
+export type SignAllTransactions = NonNullable<WalletContextState["signAllTransactions"]>;
+
+export type SignBatchResult =
+  | { status: "signed"; transactions: VersionedTransaction[] }
+  /** The user said no in their wallet. Nothing was signed, so nothing can be sent. */
+  | { status: "rejected" }
+  | { status: "failed"; message: string };
+
+/**
+ * Ask the wallet to approve several prepared trades in one request. Nothing is sent here:
+ * the wallet hands back signed trades and `sendSignedBatch` sends them. Never throws.
+ */
+export async function signBatch(
+  transactionsBase64: string[],
+  signAllTransactions: SignAllTransactions
+): Promise<SignBatchResult> {
+  try {
+    const txs = transactionsBase64.map((b64) =>
+      VersionedTransaction.deserialize(
+        Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+      )
+    );
+    const signed = await signAllTransactions(txs);
+    if (signed.length !== txs.length) {
+      return {
+        status: "failed",
+        message: "Your wallet didn't approve every trade. Nothing was sent.",
+      };
+    }
+    return { status: "signed", transactions: signed };
+  } catch (err) {
+    if (isUserRejection(err)) return { status: "rejected" };
+    return {
+      status: "failed",
+      message: "Your wallet couldn't approve these trades together. Nothing was sent.",
+    };
+  }
+}
+
+/**
+ * Send trades the wallet has already approved, one after another, then watch them all with a
+ * single status check every two seconds (at most ~75s). `onSent` and `onResult` are called
+ * with each trade's position in the list. Never throws.
+ */
+export async function sendSignedBatch(
+  transactions: VersionedTransaction[],
+  connection: Connection,
+  onSent: (index: number, signature: string) => void,
+  onResult: (index: number, result: ExecuteResult) => void
+): Promise<void> {
+  const pending = new Map<number, string>();
+  for (let i = 0; i < transactions.length; i++) {
+    try {
+      const signature = await connection.sendRawTransaction(
+        transactions[i].serialize(),
+        { maxRetries: 3 }
+      );
+      pending.set(i, signature);
+      onSent(i, signature);
+    } catch (err) {
+      onResult(i, {
+        status: "failed",
+        message: /blockhash|expired/i.test(errorText(err))
+          ? "This trade waited too long and expired. Nothing was sent for this coin."
+          : /\b(403|429)\b|failed to fetch|networkerror|load failed/i.test(errorText(err))
+            ? "The Solana network connection is busy. Nothing was sent for this coin."
+            : "This trade no longer matched the preview, so it wasn't sent. The coin stayed in your wallet.",
+      });
+    }
+  }
+
+  const deadline = Date.now() + CONFIRM_TIMEOUT_MS;
+  while (pending.size > 0 && Date.now() < deadline) {
+    const entries = [...pending.entries()];
+    try {
+      const res = await connection.getSignatureStatuses(entries.map(([, sig]) => sig));
+      entries.forEach(([index, signature], k) => {
+        const status = res.value[k];
+        if (!status) return;
+        if (status.err) {
+          pending.delete(index);
+          onResult(index, {
+            status: "failed",
+            signature,
+            message: "The trade didn't go through, so your tokens stayed in your wallet.",
+          });
+        } else if (
+          status.confirmationStatus === "confirmed" ||
+          status.confirmationStatus === "finalized"
+        ) {
+          pending.delete(index);
+          onResult(index, { status: "confirmed", signature });
+        }
+      });
+    } catch {
+      // A failed status check says nothing about the trades themselves - keep polling.
+    }
+    if (pending.size > 0) await sleep(CONFIRM_POLL_MS);
+  }
+  for (const [index, signature] of pending) {
+    onResult(index, {
+      status: "unconfirmed",
+      signature,
+      message:
+        "This was sent, but we couldn't confirm it in time. Open the receipt to see whether it went through.",
+    });
+  }
+}

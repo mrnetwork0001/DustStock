@@ -21,7 +21,14 @@ import type {
 import { CoinGeckoAttribution } from "./Attribution";
 import { TokenLogo } from "./TokenLogo";
 import { formatAmount, formatPct, formatUsd, rawToNumber } from "./format";
-import { executeSwap, requestSwap, solscanTxUrl } from "./swap";
+import {
+  executeSwap,
+  requestSwap,
+  sendSignedBatch,
+  signBatch,
+  solscanTxUrl,
+  type ExecuteResult,
+} from "./swap";
 import { planSplit } from "./sweep-plan";
 import { assetNameInSentence, assetTitle } from "./asset-names";
 import { AnimatedNumber, type NumberMemory } from "./app/AnimatedNumber";
@@ -145,6 +152,8 @@ interface SweepRun {
   /** One entry for a normal sweep, two when the sweep is split */
   holdings: SweepRunHolding[];
   steps: SweepStep[];
+  /** True when the wallet was asked once for all the trades together */
+  batch: boolean;
   finished: boolean;
   stoppedBy: "declined" | "user" | null;
 }
@@ -264,7 +273,7 @@ export function DustSweeper({
   onBusyChange,
   onSweepResult,
 }: DustSweeperProps) {
-  const { publicKey, sendTransaction } = useWallet();
+  const { publicKey, sendTransaction, signAllTransactions } = useWallet();
   const { connection } = useConnection();
   const { setVisible: openWalletModal } = useWalletModal();
 
@@ -276,6 +285,8 @@ export function DustSweeper({
   const [targetSymbol, setTargetSymbol] = useState<string | null>(null);
   /** Split the sweep between two holdings (off by default: one holding, as always) */
   const [splitOn, setSplitOn] = useState(false);
+  /** Off by default: one wallet request that covers every coin, instead of one request per coin. */
+  const [approveOnce, setApproveOnce] = useState(false);
   const [secondSymbol, setSecondSymbol] = useState<string | null>(null);
   /** The share asked for the first holding when split; the real share depends on the coins */
   const [ratioFirst, setRatioFirst] = useState(0.5);
@@ -936,6 +947,9 @@ export function DustSweeper({
       list.some((item) => item.holding.mint === h.mint)
     );
 
+    // One wallet request for every coin, only when asked for and the wallet can do it.
+    const batch = approveOnce && !!signAllTransactions && list.length > 1;
+
     submittingRef.current = true;
     const myRun = ++runIdRef.current;
     const user = publicKey.toBase58();
@@ -967,6 +981,7 @@ export function DustSweeper({
         status: "waiting",
         holding: sweepHoldings.findIndex((h) => h.mint === holding.mint),
       })),
+      batch,
       finished: false,
       stoppedBy: null,
     });
@@ -996,7 +1011,28 @@ export function DustSweeper({
           : r
       );
 
+    /** Record how one sent trade ended (anything except a refusal in the wallet). */
+    const settle = (i: number, result: ExecuteResult, outAmount: string) => {
+      if (!stillValid()) return;
+      const { token } = list[i];
+      if (result.status === "confirmed") {
+        update(i, { status: "done", signature: result.signature, outAmount });
+        // Take the sold coin off the list straight away rather than waiting for the rescan.
+        recentlySold.current.add(token.mint);
+        setDust((d) =>
+          d ? { ...d, tokens: d.tokens.filter((x) => x.mint !== token.mint) } : d
+        );
+        setSelected((prev) => prev.filter((m) => m !== token.mint));
+      } else if (result.status === "unconfirmed") {
+        update(i, { status: "unconfirmed", signature: result.signature, message: result.message });
+      } else if (result.status === "failed") {
+        update(i, { status: "failed", signature: result.signature, message: result.message });
+      }
+    };
+
     let stoppedBy: SweepRun["stoppedBy"] = null;
+    /** Batch only: trades that are prepared and checked, waiting for the one approval. */
+    const prepared: { i: number; transaction: string; outAmount: string }[] = [];
 
     try {
       for (let i = 0; i < list.length; i++) {
@@ -1050,6 +1086,20 @@ export function DustSweeper({
           continue;
         }
 
+        if (batch) {
+          if (!built.data.swapTransaction) {
+            update(i, { status: "failed", message: "We couldn't prepare this trade. Please try again." });
+            continue;
+          }
+          prepared.push({
+            i,
+            transaction: built.data.swapTransaction,
+            outAmount: built.data.quote.outAmount,
+          });
+          update(i, { status: "waiting" });
+          continue;
+        }
+
         update(i, { status: "approve" });
         if (!stillValid()) return;
         const result = await executeSwap(
@@ -1061,17 +1111,7 @@ export function DustSweeper({
         if (!stillValid()) return;
 
         if (result.status === "confirmed") {
-          update(i, {
-            status: "done",
-            signature: result.signature,
-            outAmount: built.data.quote.outAmount,
-          });
-          // Take the sold coin off the list straight away rather than waiting for the rescan.
-          recentlySold.current.add(token.mint);
-          setDust((d) =>
-            d ? { ...d, tokens: d.tokens.filter((x) => x.mint !== token.mint) } : d
-          );
-          setSelected((prev) => prev.filter((m) => m !== token.mint));
+          settle(i, result, built.data.quote.outAmount);
         } else if (result.status === "rejected") {
           update(i, {
             status: "declined",
@@ -1080,19 +1120,41 @@ export function DustSweeper({
           leaveRest(i + 1);
           stoppedBy = "declined";
           break;
-        } else if (result.status === "unconfirmed") {
-          // Not a reason to stop: carry on with the next coin.
-          update(i, {
-            status: "unconfirmed",
-            signature: result.signature,
-            message: result.message,
-          });
         } else {
-          update(i, {
-            status: "failed",
-            signature: result.signature,
-            message: result.message,
-          });
+          // Unconfirmed or failed is not a reason to stop: carry on with the next coin.
+          settle(i, result, built.data.quote.outAmount);
+        }
+      }
+
+      if (batch && signAllTransactions && prepared.length > 0) {
+        if (!stillValid()) return;
+        if (stoppedBy === "user" || stopRef.current) {
+          stoppedBy = "user";
+          for (const p of prepared) {
+            update(p.i, { status: "notstarted", message: "Not started - left untouched." });
+          }
+        } else {
+          for (const p of prepared) update(p.i, { status: "approve" });
+          const signed = await signBatch(
+            prepared.map((p) => p.transaction),
+            signAllTransactions
+          );
+          if (!stillValid()) return;
+          if (signed.status === "rejected") {
+            stoppedBy = "declined";
+            for (const p of prepared) {
+              update(p.i, { status: "notstarted", message: "Not started - left untouched." });
+            }
+          } else if (signed.status === "failed") {
+            for (const p of prepared) update(p.i, { status: "failed", message: signed.message });
+          } else {
+            await sendSignedBatch(
+              signed.transactions,
+              connection,
+              (k, signature) => update(prepared[k].i, { status: "confirming", signature }),
+              (k, result) => settle(prepared[k].i, result, prepared[k].outAmount)
+            );
+          }
         }
       }
 
@@ -1139,6 +1201,15 @@ export function DustSweeper({
 
   const stepperText = (() => {
     if (!run || !runSummary || run.finished) return null;
+    if (run.batch) {
+      const asking = run.steps.filter((x) => x.status === "approve").length;
+      if (asking > 0) {
+        return `Approve ${asking === 1 ? "the trade" : `all ${asking} trades`} in your wallet - it asks only once…`;
+      }
+      if (run.steps.some((x) => x.status === "confirming")) {
+        return "Finishing your trades - this takes a few seconds…";
+      }
+    }
     const i = runSummary.activeIndex;
     if (i < 0) return "Getting ready…";
     const n = `${i + 1} of ${runSummary.total}`;
@@ -2036,10 +2107,27 @@ export function DustSweeper({
                 </button>
               )}
               {!demoMode && !sweeping && sendCount > 1 && (
-                <p className="mt-2.5 text-center text-xs leading-relaxed text-mute">
-                  Your wallet will ask you to approve each coin separately -{" "}
-                  {sendCount} approvals.
-                </p>
+                <div className="mt-3">
+                  {signAllTransactions && (
+                    <label className="-mx-1 flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-1 text-sm text-bone has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lime">
+                      <span className="relative flex h-5 w-5 shrink-0 items-center justify-center">
+                        <input
+                          type="checkbox"
+                          checked={approveOnce}
+                          onChange={(e) => setApproveOnce(e.target.checked)}
+                          className="peer absolute inset-0 h-5 w-5 cursor-[inherit] appearance-none rounded-md border border-faint bg-ink transition-colors checked:border-lime checked:bg-lime focus-visible:outline-none!"
+                        />
+                        <CheckMark className="ds-tick pointer-events-none relative h-3.5 w-3.5 text-ink" />
+                      </span>
+                      <span>Approve all at once</span>
+                    </label>
+                  )}
+                  <p className="mt-1 text-xs leading-relaxed text-mute">
+                    {approveOnce && signAllTransactions
+                      ? `Your wallet will ask once and list all ${sendCount} trades. Each coin is still its own trade, and you see every one before you approve.`
+                      : `Your wallet will ask you to approve each coin separately - ${sendCount} approvals.`}
+                  </p>
+                </div>
               )}
 
               {demoPreview && (
@@ -2128,7 +2216,11 @@ export function DustSweeper({
                   Dismiss
                 </button>
               ) : (
-                runSummary.total > 1 && (
+                runSummary.total > 1 &&
+                !(
+                  run.batch &&
+                  run.steps.some((x) => x.status === "approve" || x.status === "confirming")
+                ) && (
                   <button
                     type="button"
                     onClick={() => {
@@ -2136,7 +2228,7 @@ export function DustSweeper({
                     }}
                     className="btn-ghost btn-sm min-h-10"
                   >
-                    Stop after this one
+                    {run.batch ? "Stop before approving" : "Stop after this one"}
                   </button>
                 )
               )}
