@@ -20,3 +20,10 @@ npm-debug.log*
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# Demo film (built separately, never deployed)
+/video/node_modules
+/video/out
+/video/.cache
+/video/public/footage
+/video/public/audio
