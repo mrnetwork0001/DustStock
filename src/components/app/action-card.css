@@ -1,0 +1,145 @@
+/* DustStock's own Blink card (ActionCard.tsx).
+   Self-contained; colours come from the theme tokens in globals.css. */
+
+.ac-card {
+  min-width: 0;
+}
+
+/* Long server text (coin names, addresses) must wrap instead of widening the page. */
+.ac-title,
+.ac-text,
+.ac-status-line {
+  overflow-wrap: anywhere;
+}
+
+/* Each new card of a chain settles in. */
+.ac-enter {
+  animation: ac-enter 0.45s var(--ease-settle) both;
+}
+@keyframes ac-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Buttons: one per row, or side by side when the server sends two or three. */
+.ac-actions {
+  display: grid;
+  gap: 0.5rem;
+}
+.ac-actions.ac-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ac-actions.ac-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ac-actions > button {
+  min-width: 0;
+  width: 100%;
+}
+.ac-actions.ac-cols-2 > button,
+.ac-actions.ac-cols-3 > button {
+  padding: 0 0.5rem;
+}
+/* Labels the server makes long ("Sweep coin 7xKX...gAsU") wrap instead of overflowing. */
+.ac-actions:not(.ac-cols-2):not(.ac-cols-3) > button {
+  height: auto;
+  min-height: 3rem;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Where things stand: one line of ours, then the server's own words. */
+.ac-status {
+  margin-top: 1rem;
+  padding: 0.1rem 0 0.1rem 0.9rem;
+  border-left: 2px solid var(--color-line);
+  animation: ac-enter 0.35s var(--ease-settle) both;
+}
+.ac-status[data-tone="info"] {
+  border-left-color: var(--color-dust);
+}
+.ac-status[data-tone="good"] {
+  border-left-color: var(--color-lime);
+}
+.ac-status[data-tone="warn"] {
+  border-left-color: var(--color-warn);
+}
+.ac-status[data-tone="bad"] {
+  border-left-color: var(--color-down);
+}
+.ac-status-line {
+  color: var(--color-mute);
+}
+.ac-status[data-tone="bad"] .ac-status-line,
+.ac-status[data-tone="good"] .ac-status-line,
+.ac-status[data-tone="warn"] .ac-status-line {
+  color: var(--color-bone);
+}
+
+/* A mote of dust that breathes while something is in flight. */
+.ac-pulse {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.55em;
+  border-radius: 9999px;
+  background: var(--color-dust);
+  vertical-align: 0.08em;
+  animation: ac-pulse 1.1s ease-in-out infinite;
+}
+@keyframes ac-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* Text links inside the card, tall enough to tap. */
+.ac-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-bone);
+  text-decoration: underline;
+  text-decoration-color: var(--color-faint);
+  text-underline-offset: 4px;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+.ac-link:hover:not(:disabled) {
+  color: var(--color-lime);
+  text-decoration-color: var(--color-lime);
+}
+.ac-link:disabled {
+  color: var(--color-faint);
+  cursor: not-allowed;
+}
+
+/* The wallet button on the standalone pages: tall enough to tap on a phone. */
+.ac-wallet .wallet-adapter-button-trigger {
+  height: 44px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-enter,
+  .ac-status,
+  .ac-pulse {
+    animation: none;
+  }
+}
