@@ -11,7 +11,7 @@ Built for **Long Tail: A CoinGecko API Hackathon on Solana** (Superteam × CoinG
 
 | | |
 | :--- | :--- |
-| Live app | **TODO: add deployed URL** |
+| Live app | https://duststock.mrnetwork.tech |
 | Demo video (3 min or less) | **TODO: add video link** |
 | Example Blink | https://duststock.mrnetwork.tech/stock/NVDAx |
 
