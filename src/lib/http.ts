@@ -100,3 +100,20 @@ export function publicOrigin(request: Request): string {
   }
   return new URL(request.url).origin;
 }
+
+/**
+ * Other addresses this same site is known by: its configured public URL. The Action routes
+ * write that address into the links on their cards, so a page viewed somewhere else (a
+ * preview address) passes this to the Blink card, which then calls the same path on the
+ * address it is being viewed on. NEXT_PUBLIC_APP_URL is public by design; nothing secret here.
+ */
+export function siteOrigins(): string[] {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (!configured) return [];
+  try {
+    const url = new URL(configured);
+    return url.protocol === "https:" || url.protocol === "http:" ? [url.origin] : [];
+  } catch {
+    return [];
+  }
+}
