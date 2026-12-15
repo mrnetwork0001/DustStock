@@ -1075,7 +1075,7 @@ export function DustSweeper({
         } else if (result.status === "rejected") {
           update(i, {
             status: "declined",
-            message: "You declined this one in your wallet. Nothing was sent.",
+            message: "Your wallet did not approve this one, so nothing was sent.",
           });
           leaveRest(i + 1);
           stoppedBy = "declined";
@@ -2177,7 +2177,7 @@ export function DustSweeper({
             {run.finished && run.stoppedBy && runSummary.untouched > 0 && (
               <p className="mt-2 text-xs leading-relaxed text-mute">
                 {run.stoppedBy === "declined"
-                  ? "You declined a request in your wallet, so we stopped there."
+                  ? "Your wallet did not approve a request, so we stopped there."
                   : "You asked us to stop."}{" "}
                 The remaining {runSummary.untouched}{" "}
                 {runSummary.untouched === 1 ? "coin was" : "coins were"} left

@@ -276,7 +276,7 @@ export function ActionCard({
         setPhase("ready");
         setStatus({
           tone: "warn",
-          text: "You declined this in your wallet, so nothing was sent. You can try again whenever you like.",
+          text: "Your wallet did not approve this, so nothing was sent. You can try again whenever you like.",
         });
         return;
       }

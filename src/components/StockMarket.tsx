@@ -585,7 +585,7 @@ function BuyPanel({
       } else if (result.status === "rejected") {
         setBuy({
           stage: "error",
-          message: "You declined the request in your wallet. Nothing was sent.",
+          message: "Your wallet did not approve this, so nothing was sent.",
         });
       } else if (result.status === "unconfirmed") {
         setBuy({
