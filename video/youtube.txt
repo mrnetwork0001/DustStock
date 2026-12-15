@@ -1,0 +1,29 @@
+TITLE
+DustStock: turn forgotten coins in your Solana wallet into stocks and gold (demo)
+
+DESCRIPTION
+DustStock finds the small leftover coins in a Solana wallet, prices each one with the CoinGecko API, tells you which can be sold and which cannot, and swaps the ones you tick into a tokenized stock or gold that trades 24/7 on Solana. One approval per coin, in your own wallet. No DustStock fee.
+
+Try it (no wallet needed, there is a demo wallet): https://duststock.mrnetwork.tech
+Code: https://github.com/mrnetwork0001/DustStock
+
+Built for Long Tail: A CoinGecko API Hackathon on Solana (Consumer Apps track).
+
+What you are seeing
+- The opening scan is real: a public Solana wallet scanned through DustStock on 15 Dec 2026. 867 coins; of the first 300 priced, 12 can be sold ($57.77) and 277 cannot or are worth less than the fee.
+- The product footage is the live site in its demo wallet: real tokens, live prices, pretend balances. The sweep at 2:06 is a real trade on Solana mainnet (15 Dec 2026, Bonk into NVIDIA xStock, approved in Solflare), with the receipt the app showed.
+- Every price is live CoinGecko data from the time of recording (15 Dec 2026, about 06:05 UTC).
+
+Powered by CoinGecko API: https://www.coingecko.com/en/api/
+Swaps are routed through Jupiter. Built on Solana. DustStock is an independent hackathon project and is not affiliated with CoinGecko, Jupiter, Superteam or any token issuer. Tokenized stocks track the price of the underlying asset; holding one is not the same as holding the share. Nothing here is financial advice.
+
+CHAPTERS
+0:00 The problem: a wallet full of leftovers
+0:24 Why Solana
+0:47 Why the CoinGecko API
+1:26 DustStock: scan a wallet
+1:41 Choose what the coins become
+1:58 Sweep, with a real mainnet trade
+2:15 The market, and the phone
+2:28 The safety rules
+2:43 duststock.mrnetwork.tech

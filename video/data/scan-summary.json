@@ -1,0 +1,199 @@
+{
+ "source": "GET https://duststock.vercel.app/api/dust?address=86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+ "address": "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+ "addressNote": "The address that toly.sol resolves to (Solana Name Service, read 2026-12-15 via sdk-proxy.sns.id/resolve/toly).",
+ "readAt": "2026-12-15T06:03:56Z",
+ "summary": {
+  "totalTokens": 867,
+  "sweepableCount": 12,
+  "deadCount": 841,
+  "sweepableTotalUsd": 57.77
+ },
+ "pricingAvailable": true,
+ "byReason": {
+  "dead|Almost nobody is trading this token, so it can't be sold reliably.": 7,
+  "core|A larger holding, not dust. Left alone.": 10,
+  "core|Digital dollars, already steady. Left alone.": 1,
+  "sweepable|": 12,
+  "dead|Worth less than the fee to trade it.": 38,
+  "dead|No active market found, so it can't be sold.": 232,
+  "dead|Not checked: this wallet holds more tokens than we can price at once.": 564,
+  "core|Looks like a tokenized stock. Left alone.": 2,
+  "core|Already one of your stocks. Left alone.": 1
+ },
+ "sweepable": [
+  {
+   "symbol": "SEAL",
+   "name": "SEAL",
+   "valueUsd": 15.872769019892816,
+   "priceUsd": 0.000015872769019892816,
+   "liquidityUsd": 39686.1532506809,
+   "status": "sweepable",
+   "statusReason": null
+  },
+  {
+   "symbol": "TOUCHGRASS",
+   "name": "Touch Grass",
+   "valueUsd": 10.358832063260904,
+   "priceUsd": 0.00020717664126521806,
+   "liquidityUsd": 16078.897784048839,
+   "status": "sweepable",
+   "statusReason": null
+  },
+  {
+   "symbol": "cUAH",
+   "name": "Cyclos Hryvnia",
+   "valueUsd": 9.339065418097503,
+   "priceUsd": 0.009339065418097503,
+   "liquidityUsd": 2168.8171625223627,
+   "status": "sweepable",
+   "statusReason": null
+  },
+  {
+   "symbol": "3",
+   "name": "Three",
+   "valueUsd": 8.340131551887948,
+   "priceUsd": 0.0000016680263103775896,
+   "liquidityUsd": 1897.3537877639342,
+   "status": "sweepable",
+   "statusReason": null
+  },
+  {
+   "symbol": "RODAI",
+   "name": "ROD.AI",
+   "valueUsd": 5.843707002608787,
+   "priceUsd": 8.417901184973764e-10,
+   "liquidityUsd": 15795.698389068462,
+   "status": "sweepable",
+   "statusReason": null
+  },
+  {
+   "symbol": "M3M3",
+   "name": "M3M3",
+   "valueUsd": 1.7098821430887008,
+   "priceUsd": 0.00004324655124408672,
+   "liquidityUsd": 161791.95689779313,
+   "status": "sweepable",
+   "statusReason": null
+  },
+  {
+   "symbol": "ZYNX",
+   "name": "ZYNX",
+   "valueUsd": 1.4747950036648487,
+   "priceUsd": 0.000014747950036648488,
+   "liquidityUsd": 10633.724391677884,
+   "status": "sweepable",
+   "statusReason": null
+  },
+  {
+   "symbol": "xSOL",
+   "name": "xSOL",
+   "valueUsd": 1.4148044267673414,
+   "priceUsd": 0.005813986803217267,
+   "liquidityUsd": 256354.82270905256,
+   "status": "sweepable",
+   "statusReason": null
+  },
+  {
+   "symbol": "COPE",
+   "name": "COPE",
+   "valueUsd": 1.412049547,
+   "priceUsd": 0.000001412049547,
+   "liquidityUsd": 1328.6869105740082,
+   "status": "sweepable",
+   "statusReason": null
+  },
+  {
+   "symbol": "BOZO",
+   "name": "BOZO",
+   "valueUsd": 0.7302931178325743,
+   "priceUsd": 1.1280400337234698e-10,
+   "liquidityUsd": 5635.282481589284,
+   "status": "sweepable",
+   "statusReason": null
+  },
+  {
+   "symbol": "microSOL",
+   "name": "microSOL",
+   "valueUsd": 0.7127539662424787,
+   "priceUsd": 0.1494117822913128,
+   "liquidityUsd": 35913.01443687345,
+   "status": "sweepable",
+   "statusReason": null
+  },
+  {
+   "symbol": "MUMU",
+   "name": "Mumu the Bull",
+   "valueUsd": 0.5614846872196885,
+   "priceUsd": 3.454083056920144e-8,
+   "liquidityUsd": 225247.2054344881,
+   "status": "sweepable",
+   "statusReason": null
+  }
+ ],
+ "thin": [
+  {
+   "symbol": "$TZU",
+   "name": "Sun Tzu $TZU",
+   "valueUsd": 7160121.545348342,
+   "priceUsd": 0.07160121545348341,
+   "liquidityUsd": 0.08933267622459481,
+   "status": "dead",
+   "statusReason": "Almost nobody is trading this token, so it can't be sold reliably."
+  },
+  {
+   "symbol": "KABO",
+   "name": "KABOCHAN",
+   "valueUsd": 4573469.150166535,
+   "priceUsd": 0.01829387660066614,
+   "liquidityUsd": 0.020158292894039993,
+   "status": "dead",
+   "statusReason": "Almost nobody is trading this token, so it can't be sold reliably."
+  },
+  {
+   "symbol": "$SOS",
+   "name": "SOLAMI",
+   "valueUsd": 1139232.4271823957,
+   "priceUsd": 0.004556929708729583,
+   "liquidityUsd": 0.7163598044131195,
+   "status": "dead",
+   "statusReason": "Almost nobody is trading this token, so it can't be sold reliably."
+  },
+  {
+   "symbol": "Pepos",
+   "name": "Pepos",
+   "valueUsd": 534452.4248,
+   "priceUsd": 0.5344524248,
+   "liquidityUsd": 0.27159523160237214,
+   "status": "dead",
+   "statusReason": "Almost nobody is trading this token, so it can't be sold reliably."
+  },
+  {
+   "symbol": "$MONK",
+   "name": "$MONK",
+   "valueUsd": 383399.769444,
+   "priceUsd": 9.5849942361,
+   "liquidityUsd": 0.05648751934743999,
+   "status": "dead",
+   "statusReason": "Almost nobody is trading this token, so it can't be sold reliably."
+  },
+  {
+   "symbol": "raUSDC",
+   "name": "Hubra Earn USDC",
+   "valueUsd": 20.89800200092556,
+   "priceUsd": 20.89800200092556,
+   "liquidityUsd": 0.7135690402019325,
+   "status": "dead",
+   "statusReason": "Almost nobody is trading this token, so it can't be sold reliably."
+  },
+  {
+   "symbol": "DODO",
+   "name": "DODO",
+   "valueUsd": 2.83678072668683,
+   "priceUsd": 0.00003647325979,
+   "liquidityUsd": 0.0002856900181130839,
+   "status": "dead",
+   "statusReason": "Almost nobody is trading this token, so it can't be sold reliably."
+  }
+ ]
+}

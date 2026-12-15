@@ -1,0 +1,2553 @@
+{
+ "fps": 30,
+ "totalFrames": 5321,
+ "bpm": 90,
+ "beats": [
+  1,
+  21,
+  41,
+  61,
+  81,
+  101,
+  121,
+  141,
+  161,
+  181,
+  201,
+  221,
+  241,
+  261,
+  281,
+  301,
+  321,
+  341,
+  361,
+  381,
+  401,
+  421,
+  441,
+  461,
+  481,
+  501,
+  521,
+  541,
+  561,
+  581,
+  601,
+  621,
+  641,
+  661,
+  681,
+  701,
+  721,
+  741,
+  761,
+  781,
+  801,
+  821,
+  841,
+  861,
+  881,
+  901,
+  921,
+  941,
+  961,
+  981,
+  1001,
+  1021,
+  1041,
+  1061,
+  1081,
+  1101,
+  1121,
+  1141,
+  1161,
+  1181,
+  1201,
+  1221,
+  1241,
+  1261,
+  1281,
+  1301,
+  1321,
+  1341,
+  1361,
+  1381,
+  1401,
+  1421,
+  1441,
+  1461,
+  1481,
+  1501,
+  1521,
+  1541,
+  1561,
+  1581,
+  1601,
+  1621,
+  1641,
+  1661,
+  1681,
+  1701,
+  1721,
+  1741,
+  1761,
+  1781,
+  1801,
+  1821,
+  1841,
+  1861,
+  1881,
+  1901,
+  1921,
+  1941,
+  1961,
+  1981,
+  2001,
+  2021,
+  2041,
+  2061,
+  2081,
+  2101,
+  2121,
+  2141,
+  2161,
+  2181,
+  2201,
+  2221,
+  2241,
+  2261,
+  2281,
+  2301,
+  2321,
+  2341,
+  2361,
+  2381,
+  2401,
+  2421,
+  2441,
+  2461,
+  2481,
+  2501,
+  2521,
+  2541,
+  2561,
+  2581,
+  2601,
+  2621,
+  2641,
+  2661,
+  2681,
+  2701,
+  2721,
+  2741,
+  2761,
+  2781,
+  2801,
+  2821,
+  2841,
+  2861,
+  2881,
+  2901,
+  2921,
+  2941,
+  2961,
+  2981,
+  3001,
+  3021,
+  3041,
+  3061,
+  3081,
+  3101,
+  3121,
+  3141,
+  3161,
+  3181,
+  3201,
+  3221,
+  3241,
+  3261,
+  3281,
+  3301,
+  3321,
+  3341,
+  3361,
+  3381,
+  3401,
+  3421,
+  3441,
+  3461,
+  3481,
+  3501,
+  3521,
+  3541,
+  3561,
+  3581,
+  3601,
+  3621,
+  3641,
+  3661,
+  3681,
+  3701,
+  3721,
+  3741,
+  3761,
+  3781,
+  3801,
+  3821,
+  3841,
+  3861,
+  3881,
+  3901,
+  3921,
+  3941,
+  3961,
+  3981,
+  4001,
+  4021,
+  4041,
+  4061,
+  4081,
+  4101,
+  4121,
+  4141,
+  4161,
+  4181,
+  4201,
+  4221,
+  4241,
+  4261,
+  4281,
+  4301,
+  4321,
+  4341,
+  4361,
+  4381,
+  4401,
+  4421,
+  4441,
+  4461,
+  4481,
+  4501,
+  4521,
+  4541,
+  4561,
+  4581,
+  4601,
+  4621,
+  4641,
+  4661,
+  4681,
+  4701,
+  4721,
+  4741,
+  4761,
+  4781,
+  4801,
+  4821,
+  4841,
+  4861,
+  4881,
+  4901,
+  4921,
+  4941,
+  4961,
+  4981,
+  5001,
+  5021,
+  5041,
+  5061,
+  5081,
+  5101,
+  5121,
+  5141,
+  5161,
+  5181,
+  5201,
+  5221,
+  5241,
+  5261,
+  5281,
+  5301
+ ],
+ "music": {
+  "file": "audio/music.mp3",
+  "source": "elevenlabs-music"
+ },
+ "scenes": [
+  {
+   "id": "problem",
+   "from": 0,
+   "durationInFrames": 732,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Use crypto for a while, and your wallet fills with leftovers. This is a real, public Solana wallet. Eight hundred and sixty-seven different coins. DustStock priced the first three hundred. Twelve can be sold, for fifty-seven dollars. Two hundred and seventy-seven cannot, or are worth less than the fee. Too small, and too fiddly, to sort by hand.",
+     "file": "audio/vo/problem_0.mp3",
+     "startFrame": 8,
+     "durationFrames": 717,
+     "words": [
+      {
+       "word": "Use",
+       "start": 8,
+       "end": 15
+      },
+      {
+       "word": "crypto",
+       "start": 16,
+       "end": 28
+      },
+      {
+       "word": "for",
+       "start": 30,
+       "end": 34
+      },
+      {
+       "word": "a",
+       "start": 36,
+       "end": 36
+      },
+      {
+       "word": "while,",
+       "start": 38,
+       "end": 52
+      },
+      {
+       "word": "and",
+       "start": 56,
+       "end": 60
+      },
+      {
+       "word": "your",
+       "start": 62,
+       "end": 66
+      },
+      {
+       "word": "wallet",
+       "start": 68,
+       "end": 76
+      },
+      {
+       "word": "fills",
+       "start": 77,
+       "end": 86
+      },
+      {
+       "word": "with",
+       "start": 87,
+       "end": 91
+      },
+      {
+       "word": "leftovers.",
+       "start": 93,
+       "end": 117
+      },
+      {
+       "word": "This",
+       "start": 129,
+       "end": 138
+      },
+      {
+       "word": "is",
+       "start": 143,
+       "end": 147
+      },
+      {
+       "word": "a",
+       "start": 149,
+       "end": 149
+      },
+      {
+       "word": "real,",
+       "start": 153,
+       "end": 166
+      },
+      {
+       "word": "public",
+       "start": 170,
+       "end": 181
+      },
+      {
+       "word": "Solana",
+       "start": 187,
+       "end": 201
+      },
+      {
+       "word": "wallet.",
+       "start": 203,
+       "end": 216
+      },
+      {
+       "word": "Eight",
+       "start": 226,
+       "end": 233
+      },
+      {
+       "word": "hundred",
+       "start": 234,
+       "end": 243
+      },
+      {
+       "word": "and",
+       "start": 244,
+       "end": 246
+      },
+      {
+       "word": "sixty-seven",
+       "start": 248,
+       "end": 269
+      },
+      {
+       "word": "different",
+       "start": 271,
+       "end": 281
+      },
+      {
+       "word": "coins.",
+       "start": 282,
+       "end": 302
+      },
+      {
+       "word": "Dust",
+       "start": 315,
+       "end": 321
+      },
+      {
+       "word": "Stock",
+       "start": 321,
+       "end": 329
+      },
+      {
+       "word": "priced",
+       "start": 332,
+       "end": 341
+      },
+      {
+       "word": "the",
+       "start": 342,
+       "end": 344
+      },
+      {
+       "word": "first",
+       "start": 346,
+       "end": 354
+      },
+      {
+       "word": "three",
+       "start": 356,
+       "end": 363
+      },
+      {
+       "word": "hundred.",
+       "start": 365,
+       "end": 380
+      },
+      {
+       "word": "Twelve",
+       "start": 397,
+       "end": 410
+      },
+      {
+       "word": "can",
+       "start": 411,
+       "end": 414
+      },
+      {
+       "word": "be",
+       "start": 416,
+       "end": 419
+      },
+      {
+       "word": "sold,",
+       "start": 421,
+       "end": 436
+      },
+      {
+       "word": "for",
+       "start": 440,
+       "end": 444
+      },
+      {
+       "word": "fifty-seven",
+       "start": 445,
+       "end": 464
+      },
+      {
+       "word": "dollars.",
+       "start": 466,
+       "end": 481
+      },
+      {
+       "word": "Two",
+       "start": 494,
+       "end": 499
+      },
+      {
+       "word": "hundred",
+       "start": 501,
+       "end": 508
+      },
+      {
+       "word": "and",
+       "start": 509,
+       "end": 511
+      },
+      {
+       "word": "seventy-seven",
+       "start": 512,
+       "end": 532
+      },
+      {
+       "word": "cannot,",
+       "start": 534,
+       "end": 549
+      },
+      {
+       "word": "or",
+       "start": 558,
+       "end": 563
+      },
+      {
+       "word": "are",
+       "start": 565,
+       "end": 567
+      },
+      {
+       "word": "worth",
+       "start": 568,
+       "end": 575
+      },
+      {
+       "word": "less",
+       "start": 577,
+       "end": 585
+      },
+      {
+       "word": "than",
+       "start": 587,
+       "end": 591
+      },
+      {
+       "word": "the",
+       "start": 592,
+       "end": 594
+      },
+      {
+       "word": "fee.",
+       "start": 596,
+       "end": 610
+      },
+      {
+       "word": "Too",
+       "start": 619,
+       "end": 625
+      },
+      {
+       "word": "small,",
+       "start": 627,
+       "end": 643
+      },
+      {
+       "word": "and",
+       "start": 647,
+       "end": 652
+      },
+      {
+       "word": "too",
+       "start": 654,
+       "end": 659
+      },
+      {
+       "word": "fiddly,",
+       "start": 661,
+       "end": 678
+      },
+      {
+       "word": "to",
+       "start": 684,
+       "end": 687
+      },
+      {
+       "word": "sort",
+       "start": 689,
+       "end": 696
+      },
+      {
+       "word": "by",
+       "start": 697,
+       "end": 701
+      },
+      {
+       "word": "hand.",
+       "start": 703,
+       "end": 724
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "solana",
+   "from": 732,
+   "durationInFrames": 706,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Why Solana? First, cost. A trade here costs less than a cent in network fees, so even a two dollar leftover is worth moving. Second, the destination. Tokenized stocks and gold already trade on Solana, around the clock, even when Wall Street is closed. Third, sharing. A purchase, or a whole sweep, fits in one link.",
+     "file": "audio/vo/solana_0.mp3",
+     "startFrame": 740,
+     "durationFrames": 690,
+     "words": [
+      {
+       "word": "Why",
+       "start": 740,
+       "end": 749
+      },
+      {
+       "word": "Solana?",
+       "start": 752,
+       "end": 772
+      },
+      {
+       "word": "First,",
+       "start": 780,
+       "end": 795
+      },
+      {
+       "word": "cost.",
+       "start": 801,
+       "end": 817
+      },
+      {
+       "word": "A",
+       "start": 827,
+       "end": 829
+      },
+      {
+       "word": "trade",
+       "start": 831,
+       "end": 838
+      },
+      {
+       "word": "here",
+       "start": 839,
+       "end": 844
+      },
+      {
+       "word": "costs",
+       "start": 846,
+       "end": 856
+      },
+      {
+       "word": "less",
+       "start": 858,
+       "end": 865
+      },
+      {
+       "word": "than",
+       "start": 866,
+       "end": 870
+      },
+      {
+       "word": "a",
+       "start": 871,
+       "end": 872
+      },
+      {
+       "word": "cent",
+       "start": 874,
+       "end": 884
+      },
+      {
+       "word": "in",
+       "start": 886,
+       "end": 889
+      },
+      {
+       "word": "network",
+       "start": 891,
+       "end": 902
+      },
+      {
+       "word": "fees,",
+       "start": 904,
+       "end": 920
+      },
+      {
+       "word": "so",
+       "start": 925,
+       "end": 928
+      },
+      {
+       "word": "even",
+       "start": 931,
+       "end": 937
+      },
+      {
+       "word": "a",
+       "start": 938,
+       "end": 939
+      },
+      {
+       "word": "two",
+       "start": 940,
+       "end": 944
+      },
+      {
+       "word": "dollar",
+       "start": 946,
+       "end": 953
+      },
+      {
+       "word": "leftover",
+       "start": 954,
+       "end": 968
+      },
+      {
+       "word": "is",
+       "start": 974,
+       "end": 979
+      },
+      {
+       "word": "worth",
+       "start": 981,
+       "end": 988
+      },
+      {
+       "word": "moving.",
+       "start": 990,
+       "end": 1004
+      },
+      {
+       "word": "Second,",
+       "start": 1018,
+       "end": 1034
+      },
+      {
+       "word": "the",
+       "start": 1043,
+       "end": 1046
+      },
+      {
+       "word": "destination.",
+       "start": 1048,
+       "end": 1071
+      },
+      {
+       "word": "Tokenized",
+       "start": 1083,
+       "end": 1100
+      },
+      {
+       "word": "stocks",
+       "start": 1100,
+       "end": 1111
+      },
+      {
+       "word": "and",
+       "start": 1112,
+       "end": 1116
+      },
+      {
+       "word": "gold",
+       "start": 1118,
+       "end": 1129
+      },
+      {
+       "word": "already",
+       "start": 1131,
+       "end": 1142
+      },
+      {
+       "word": "trade",
+       "start": 1144,
+       "end": 1153
+      },
+      {
+       "word": "on",
+       "start": 1154,
+       "end": 1157
+      },
+      {
+       "word": "Solana,",
+       "start": 1159,
+       "end": 1177
+      },
+      {
+       "word": "around",
+       "start": 1182,
+       "end": 1192
+      },
+      {
+       "word": "the",
+       "start": 1193,
+       "end": 1196
+      },
+      {
+       "word": "clock,",
+       "start": 1197,
+       "end": 1210
+      },
+      {
+       "word": "even",
+       "start": 1219,
+       "end": 1226
+      },
+      {
+       "word": "when",
+       "start": 1227,
+       "end": 1231
+      },
+      {
+       "word": "Wall",
+       "start": 1232,
+       "end": 1238
+      },
+      {
+       "word": "Street",
+       "start": 1239,
+       "end": 1247
+      },
+      {
+       "word": "is",
+       "start": 1248,
+       "end": 1251
+      },
+      {
+       "word": "closed.",
+       "start": 1253,
+       "end": 1272
+      },
+      {
+       "word": "Third,",
+       "start": 1285,
+       "end": 1299
+      },
+      {
+       "word": "sharing.",
+       "start": 1305,
+       "end": 1322
+      },
+      {
+       "word": "A",
+       "start": 1336,
+       "end": 1338
+      },
+      {
+       "word": "purchase,",
+       "start": 1339,
+       "end": 1352
+      },
+      {
+       "word": "or",
+       "start": 1353,
+       "end": 1357
+      },
+      {
+       "word": "a",
+       "start": 1358,
+       "end": 1359
+      },
+      {
+       "word": "whole",
+       "start": 1360,
+       "end": 1366
+      },
+      {
+       "word": "sweep,",
+       "start": 1367,
+       "end": 1380
+      },
+      {
+       "word": "fits",
+       "start": 1387,
+       "end": 1396
+      },
+      {
+       "word": "in",
+       "start": 1400,
+       "end": 1404
+      },
+      {
+       "word": "one",
+       "start": 1406,
+       "end": 1411
+      },
+      {
+       "word": "link.",
+       "start": 1412,
+       "end": 1430
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coingecko",
+   "from": 1438,
+   "durationInFrames": 1158,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Why CoinGecko? Because a wallet cannot price a coin it has never heard of. CoinGecko's onchain API can. Give it the coin's address, and it returns the price, the daily change, and the liquidity in its pools. Liquidity is what matters. This coin is worth seven million dollars on paper. Its pools hold nine cents. Token metadata gives each coin its name. And for stocks, the real world asset endpoint gives the reference price of the real share. One rule: a number is live CoinGecko data, or it is not shown.",
+     "file": "audio/vo/coingecko_0.mp3",
+     "startFrame": 1446,
+     "durationFrames": 1143,
+     "words": [
+      {
+       "word": "Why",
+       "start": 1446,
+       "end": 1454
+      },
+      {
+       "word": "Coin",
+       "start": 1457,
+       "end": 1464
+      },
+      {
+       "word": "Gecko?",
+       "start": 1468,
+       "end": 1483
+      },
+      {
+       "word": "Because",
+       "start": 1496,
+       "end": 1505
+      },
+      {
+       "word": "a",
+       "start": 1506,
+       "end": 1507
+      },
+      {
+       "word": "wallet",
+       "start": 1508,
+       "end": 1517
+      },
+      {
+       "word": "cannot",
+       "start": 1519,
+       "end": 1528
+      },
+      {
+       "word": "price",
+       "start": 1530,
+       "end": 1538
+      },
+      {
+       "word": "a",
+       "start": 1539,
+       "end": 1540
+      },
+      {
+       "word": "coin",
+       "start": 1542,
+       "end": 1550
+      },
+      {
+       "word": "it",
+       "start": 1559,
+       "end": 1563
+      },
+      {
+       "word": "has",
+       "start": 1564,
+       "end": 1568
+      },
+      {
+       "word": "never",
+       "start": 1571,
+       "end": 1578
+      },
+      {
+       "word": "heard",
+       "start": 1579,
+       "end": 1586
+      },
+      {
+       "word": "of.",
+       "start": 1587,
+       "end": 1598
+      },
+      {
+       "word": "Coin",
+       "start": 1610,
+       "end": 1617
+      },
+      {
+       "word": "Gecko's",
+       "start": 1619,
+       "end": 1631
+      },
+      {
+       "word": "onchain",
+       "start": 1634,
+       "end": 1651
+      },
+      {
+       "word": "A",
+       "start": 1658,
+       "end": 1661
+      },
+      {
+       "word": "P",
+       "start": 1665,
+       "end": 1669
+      },
+      {
+       "word": "I",
+       "start": 1677,
+       "end": 1681
+      },
+      {
+       "word": "can.",
+       "start": 1684,
+       "end": 1697
+      },
+      {
+       "word": "Give",
+       "start": 1710,
+       "end": 1715
+      },
+      {
+       "word": "it",
+       "start": 1716,
+       "end": 1718
+      },
+      {
+       "word": "the",
+       "start": 1719,
+       "end": 1721
+      },
+      {
+       "word": "coin's",
+       "start": 1723,
+       "end": 1733
+      },
+      {
+       "word": "address,",
+       "start": 1734,
+       "end": 1754
+      },
+      {
+       "word": "and",
+       "start": 1759,
+       "end": 1763
+      },
+      {
+       "word": "it",
+       "start": 1765,
+       "end": 1766
+      },
+      {
+       "word": "returns",
+       "start": 1768,
+       "end": 1785
+      },
+      {
+       "word": "the",
+       "start": 1786,
+       "end": 1789
+      },
+      {
+       "word": "price,",
+       "start": 1790,
+       "end": 1807
+      },
+      {
+       "word": "the",
+       "start": 1813,
+       "end": 1817
+      },
+      {
+       "word": "daily",
+       "start": 1818,
+       "end": 1826
+      },
+      {
+       "word": "change,",
+       "start": 1827,
+       "end": 1847
+      },
+      {
+       "word": "and",
+       "start": 1851,
+       "end": 1855
+      },
+      {
+       "word": "the",
+       "start": 1856,
+       "end": 1858
+      },
+      {
+       "word": "liquidity",
+       "start": 1859,
+       "end": 1876
+      },
+      {
+       "word": "in",
+       "start": 1878,
+       "end": 1881
+      },
+      {
+       "word": "its",
+       "start": 1882,
+       "end": 1886
+      },
+      {
+       "word": "pools.",
+       "start": 1888,
+       "end": 1906
+      },
+      {
+       "word": "Liquidity",
+       "start": 1918,
+       "end": 1935
+      },
+      {
+       "word": "is",
+       "start": 1938,
+       "end": 1943
+      },
+      {
+       "word": "what",
+       "start": 1944,
+       "end": 1949
+      },
+      {
+       "word": "matters.",
+       "start": 1951,
+       "end": 1968
+      },
+      {
+       "word": "This",
+       "start": 1981,
+       "end": 1987
+      },
+      {
+       "word": "coin",
+       "start": 1989,
+       "end": 1998
+      },
+      {
+       "word": "is",
+       "start": 2004,
+       "end": 2009
+      },
+      {
+       "word": "worth",
+       "start": 2010,
+       "end": 2017
+      },
+      {
+       "word": "seven",
+       "start": 2019,
+       "end": 2027
+      },
+      {
+       "word": "million",
+       "start": 2028,
+       "end": 2036
+      },
+      {
+       "word": "dollars",
+       "start": 2037,
+       "end": 2045
+      },
+      {
+       "word": "on",
+       "start": 2046,
+       "end": 2049
+      },
+      {
+       "word": "paper.",
+       "start": 2050,
+       "end": 2064
+      },
+      {
+       "word": "Its",
+       "start": 2073,
+       "end": 2077
+      },
+      {
+       "word": "pools",
+       "start": 2079,
+       "end": 2089
+      },
+      {
+       "word": "hold",
+       "start": 2093,
+       "end": 2100
+      },
+      {
+       "word": "nine",
+       "start": 2103,
+       "end": 2111
+      },
+      {
+       "word": "cents.",
+       "start": 2112,
+       "end": 2129
+      },
+      {
+       "word": "Token",
+       "start": 2141,
+       "end": 2151
+      },
+      {
+       "word": "metadata",
+       "start": 2153,
+       "end": 2167
+      },
+      {
+       "word": "gives",
+       "start": 2176,
+       "end": 2183
+      },
+      {
+       "word": "each",
+       "start": 2184,
+       "end": 2190
+      },
+      {
+       "word": "coin",
+       "start": 2191,
+       "end": 2200
+      },
+      {
+       "word": "its",
+       "start": 2204,
+       "end": 2209
+      },
+      {
+       "word": "name.",
+       "start": 2211,
+       "end": 2225
+      },
+      {
+       "word": "And",
+       "start": 2235,
+       "end": 2239
+      },
+      {
+       "word": "for",
+       "start": 2240,
+       "end": 2244
+      },
+      {
+       "word": "stocks,",
+       "start": 2245,
+       "end": 2262
+      },
+      {
+       "word": "the",
+       "start": 2268,
+       "end": 2271
+      },
+      {
+       "word": "real",
+       "start": 2274,
+       "end": 2281
+      },
+      {
+       "word": "world",
+       "start": 2283,
+       "end": 2294
+      },
+      {
+       "word": "asset",
+       "start": 2297,
+       "end": 2307
+      },
+      {
+       "word": "endpoint",
+       "start": 2309,
+       "end": 2321
+      },
+      {
+       "word": "gives",
+       "start": 2332,
+       "end": 2339
+      },
+      {
+       "word": "the",
+       "start": 2340,
+       "end": 2342
+      },
+      {
+       "word": "reference",
+       "start": 2344,
+       "end": 2355
+      },
+      {
+       "word": "price",
+       "start": 2356,
+       "end": 2368
+      },
+      {
+       "word": "of",
+       "start": 2371,
+       "end": 2375
+      },
+      {
+       "word": "the",
+       "start": 2376,
+       "end": 2378
+      },
+      {
+       "word": "real",
+       "start": 2380,
+       "end": 2387
+      },
+      {
+       "word": "share.",
+       "start": 2389,
+       "end": 2406
+      },
+      {
+       "word": "One",
+       "start": 2422,
+       "end": 2428
+      },
+      {
+       "word": "rule:",
+       "start": 2430,
+       "end": 2442
+      },
+      {
+       "word": "a",
+       "start": 2452,
+       "end": 2454
+      },
+      {
+       "word": "number",
+       "start": 2457,
+       "end": 2466
+      },
+      {
+       "word": "is",
+       "start": 2475,
+       "end": 2480
+      },
+      {
+       "word": "live",
+       "start": 2483,
+       "end": 2494
+      },
+      {
+       "word": "Coin",
+       "start": 2495,
+       "end": 2503
+      },
+      {
+       "word": "Gecko",
+       "start": 2505,
+       "end": 2512
+      },
+      {
+       "word": "data,",
+       "start": 2514,
+       "end": 2528
+      },
+      {
+       "word": "or",
+       "start": 2537,
+       "end": 2545
+      },
+      {
+       "word": "it",
+       "start": 2554,
+       "end": 2557
+      },
+      {
+       "word": "is",
+       "start": 2558,
+       "end": 2561
+      },
+      {
+       "word": "not",
+       "start": 2563,
+       "end": 2567
+      },
+      {
+       "word": "shown.",
+       "start": 2569,
+       "end": 2588
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scan",
+   "from": 2596,
+   "durationInFrames": 455,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "So we built DustStock. Connect a wallet, or try the demo wallet: real coins, live prices, pretend balances. One line tells you where you stand. Five coins, about twenty dollars, all worth sweeping.",
+     "file": "audio/vo/scan_0.mp3",
+     "startFrame": 2604,
+     "durationFrames": 439,
+     "words": [
+      {
+       "word": "So",
+       "start": 2604,
+       "end": 2609
+      },
+      {
+       "word": "we",
+       "start": 2610,
+       "end": 2612
+      },
+      {
+       "word": "built",
+       "start": 2614,
+       "end": 2622
+      },
+      {
+       "word": "Dust",
+       "start": 2628,
+       "end": 2634
+      },
+      {
+       "word": "Stock.",
+       "start": 2635,
+       "end": 2649
+      },
+      {
+       "word": "Connect",
+       "start": 2660,
+       "end": 2670
+      },
+      {
+       "word": "a",
+       "start": 2671,
+       "end": 2672
+      },
+      {
+       "word": "wallet,",
+       "start": 2673,
+       "end": 2684
+      },
+      {
+       "word": "or",
+       "start": 2689,
+       "end": 2693
+      },
+      {
+       "word": "try",
+       "start": 2695,
+       "end": 2700
+      },
+      {
+       "word": "the",
+       "start": 2702,
+       "end": 2704
+      },
+      {
+       "word": "demo",
+       "start": 2706,
+       "end": 2713
+      },
+      {
+       "word": "wallet:",
+       "start": 2714,
+       "end": 2727
+      },
+      {
+       "word": "real",
+       "start": 2737,
+       "end": 2743
+      },
+      {
+       "word": "coins,",
+       "start": 2745,
+       "end": 2762
+      },
+      {
+       "word": "live",
+       "start": 2769,
+       "end": 2778
+      },
+      {
+       "word": "prices,",
+       "start": 2780,
+       "end": 2799
+      },
+      {
+       "word": "pretend",
+       "start": 2805,
+       "end": 2816
+      },
+      {
+       "word": "balances.",
+       "start": 2818,
+       "end": 2840
+      },
+      {
+       "word": "One",
+       "start": 2856,
+       "end": 2862
+      },
+      {
+       "word": "line",
+       "start": 2864,
+       "end": 2873
+      },
+      {
+       "word": "tells",
+       "start": 2874,
+       "end": 2881
+      },
+      {
+       "word": "you",
+       "start": 2883,
+       "end": 2885
+      },
+      {
+       "word": "where",
+       "start": 2887,
+       "end": 2893
+      },
+      {
+       "word": "you",
+       "start": 2894,
+       "end": 2897
+      },
+      {
+       "word": "stand.",
+       "start": 2900,
+       "end": 2917
+      },
+      {
+       "word": "Five",
+       "start": 2927,
+       "end": 2938
+      },
+      {
+       "word": "coins,",
+       "start": 2939,
+       "end": 2956
+      },
+      {
+       "word": "about",
+       "start": 2962,
+       "end": 2970
+      },
+      {
+       "word": "twenty",
+       "start": 2972,
+       "end": 2980
+      },
+      {
+       "word": "dollars,",
+       "start": 2982,
+       "end": 2994
+      },
+      {
+       "word": "all",
+       "start": 3001,
+       "end": 3010
+      },
+      {
+       "word": "worth",
+       "start": 3012,
+       "end": 3020
+      },
+      {
+       "word": "sweeping.",
+       "start": 3021,
+       "end": 3043
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "choose",
+   "from": 3051,
+   "durationInFrames": 502,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Tick the coins you want to clear. Choose what they become: the S&P 500, NVIDIA, Apple, Tesla, Meta, or gold. Or split them between two. A live quote shows what you would get, before you approve anything.",
+     "file": "audio/vo/choose_0.mp3",
+     "startFrame": 3059,
+     "durationFrames": 487,
+     "words": [
+      {
+       "word": "Tick",
+       "start": 3059,
+       "end": 3066
+      },
+      {
+       "word": "the",
+       "start": 3067,
+       "end": 3069
+      },
+      {
+       "word": "coins",
+       "start": 3070,
+       "end": 3080
+      },
+      {
+       "word": "you",
+       "start": 3082,
+       "end": 3084
+      },
+      {
+       "word": "want",
+       "start": 3085,
+       "end": 3090
+      },
+      {
+       "word": "to",
+       "start": 3091,
+       "end": 3092
+      },
+      {
+       "word": "clear.",
+       "start": 3094,
+       "end": 3107
+      },
+      {
+       "word": "Choose",
+       "start": 3119,
+       "end": 3131
+      },
+      {
+       "word": "what",
+       "start": 3133,
+       "end": 3137
+      },
+      {
+       "word": "they",
+       "start": 3138,
+       "end": 3141
+      },
+      {
+       "word": "become:",
+       "start": 3143,
+       "end": 3159
+      },
+      {
+       "word": "the",
+       "start": 3168,
+       "end": 3171
+      },
+      {
+       "word": "S",
+       "start": 3174,
+       "end": 3179
+      },
+      {
+       "word": "and",
+       "start": 3182,
+       "end": 3186
+      },
+      {
+       "word": "P",
+       "start": 3188,
+       "end": 3192
+      },
+      {
+       "word": "five",
+       "start": 3200,
+       "end": 3208
+      },
+      {
+       "word": "hundred,",
+       "start": 3209,
+       "end": 3223
+      },
+      {
+       "word": "Nvidia,",
+       "start": 3230,
+       "end": 3251
+      },
+      {
+       "word": "Apple,",
+       "start": 3256,
+       "end": 3272
+      },
+      {
+       "word": "Tesla,",
+       "start": 3276,
+       "end": 3298
+      },
+      {
+       "word": "Meta,",
+       "start": 3302,
+       "end": 3316
+      },
+      {
+       "word": "or",
+       "start": 3321,
+       "end": 3325
+      },
+      {
+       "word": "gold.",
+       "start": 3327,
+       "end": 3343
+      },
+      {
+       "word": "Or",
+       "start": 3355,
+       "end": 3359
+      },
+      {
+       "word": "split",
+       "start": 3361,
+       "end": 3368
+      },
+      {
+       "word": "them",
+       "start": 3369,
+       "end": 3372
+      },
+      {
+       "word": "between",
+       "start": 3374,
+       "end": 3384
+      },
+      {
+       "word": "two.",
+       "start": 3385,
+       "end": 3399
+      },
+      {
+       "word": "A",
+       "start": 3415,
+       "end": 3417
+      },
+      {
+       "word": "live",
+       "start": 3419,
+       "end": 3426
+      },
+      {
+       "word": "quote",
+       "start": 3428,
+       "end": 3440
+      },
+      {
+       "word": "shows",
+       "start": 3445,
+       "end": 3459
+      },
+      {
+       "word": "what",
+       "start": 3460,
+       "end": 3464
+      },
+      {
+       "word": "you",
+       "start": 3466,
+       "end": 3468
+      },
+      {
+       "word": "would",
+       "start": 3469,
+       "end": 3473
+      },
+      {
+       "word": "get,",
+       "start": 3475,
+       "end": 3487
+      },
+      {
+       "word": "before",
+       "start": 3494,
+       "end": 3503
+      },
+      {
+       "word": "you",
+       "start": 3504,
+       "end": 3507
+      },
+      {
+       "word": "approve",
+       "start": 3509,
+       "end": 3520
+      },
+      {
+       "word": "anything.",
+       "start": 3522,
+       "end": 3545
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sweep",
+   "from": 3553,
+   "durationInFrames": 523,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Then sweep. Each coin is one trade through Jupiter. Approve them one by one in your own wallet, or all at once. When it is done, you get a receipt to share. This one is real: a sweep on Solana mainnet, approved in Solflare.",
+     "file": "audio/vo/sweep_0.mp3",
+     "startFrame": 3561,
+     "durationFrames": 508,
+     "words": [
+      {
+       "word": "Then",
+       "start": 3561,
+       "end": 3568
+      },
+      {
+       "word": "sweep.",
+       "start": 3571,
+       "end": 3585
+      },
+      {
+       "word": "Each",
+       "start": 3599,
+       "end": 3605
+      },
+      {
+       "word": "coin",
+       "start": 3606,
+       "end": 3616
+      },
+      {
+       "word": "is",
+       "start": 3624,
+       "end": 3629
+      },
+      {
+       "word": "one",
+       "start": 3631,
+       "end": 3637
+      },
+      {
+       "word": "trade",
+       "start": 3638,
+       "end": 3651
+      },
+      {
+       "word": "through",
+       "start": 3652,
+       "end": 3660
+      },
+      {
+       "word": "Jupiter.",
+       "start": 3661,
+       "end": 3678
+      },
+      {
+       "word": "Approve",
+       "start": 3686,
+       "end": 3699
+      },
+      {
+       "word": "them",
+       "start": 3700,
+       "end": 3704
+      },
+      {
+       "word": "one",
+       "start": 3711,
+       "end": 3718
+      },
+      {
+       "word": "by",
+       "start": 3719,
+       "end": 3724
+      },
+      {
+       "word": "one",
+       "start": 3726,
+       "end": 3732
+      },
+      {
+       "word": "in",
+       "start": 3734,
+       "end": 3737
+      },
+      {
+       "word": "your",
+       "start": 3738,
+       "end": 3742
+      },
+      {
+       "word": "own",
+       "start": 3744,
+       "end": 3749
+      },
+      {
+       "word": "wallet,",
+       "start": 3751,
+       "end": 3762
+      },
+      {
+       "word": "or",
+       "start": 3763,
+       "end": 3768
+      },
+      {
+       "word": "all",
+       "start": 3769,
+       "end": 3773
+      },
+      {
+       "word": "at",
+       "start": 3775,
+       "end": 3777
+      },
+      {
+       "word": "once.",
+       "start": 3779,
+       "end": 3793
+      },
+      {
+       "word": "When",
+       "start": 3802,
+       "end": 3807
+      },
+      {
+       "word": "it",
+       "start": 3808,
+       "end": 3810
+      },
+      {
+       "word": "is",
+       "start": 3812,
+       "end": 3814
+      },
+      {
+       "word": "done,",
+       "start": 3816,
+       "end": 3828
+      },
+      {
+       "word": "you",
+       "start": 3837,
+       "end": 3840
+      },
+      {
+       "word": "get",
+       "start": 3841,
+       "end": 3845
+      },
+      {
+       "word": "a",
+       "start": 3846,
+       "end": 3846
+      },
+      {
+       "word": "receipt",
+       "start": 3848,
+       "end": 3857
+      },
+      {
+       "word": "to",
+       "start": 3859,
+       "end": 3861
+      },
+      {
+       "word": "share.",
+       "start": 3863,
+       "end": 3877
+      },
+      {
+       "word": "This",
+       "start": 3889,
+       "end": 3895
+      },
+      {
+       "word": "one",
+       "start": 3896,
+       "end": 3905
+      },
+      {
+       "word": "is",
+       "start": 3909,
+       "end": 3914
+      },
+      {
+       "word": "real:",
+       "start": 3917,
+       "end": 3928
+      },
+      {
+       "word": "a",
+       "start": 3940,
+       "end": 3942
+      },
+      {
+       "word": "sweep",
+       "start": 3945,
+       "end": 3953
+      },
+      {
+       "word": "on",
+       "start": 3961,
+       "end": 3966
+      },
+      {
+       "word": "Solana",
+       "start": 3969,
+       "end": 3983
+      },
+      {
+       "word": "mainnet,",
+       "start": 3986,
+       "end": 4004
+      },
+      {
+       "word": "approved",
+       "start": 4011,
+       "end": 4026
+      },
+      {
+       "word": "in",
+       "start": 4033,
+       "end": 4037
+      },
+      {
+       "word": "Solflare.",
+       "start": 4041,
+       "end": 4068
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "market",
+   "from": 4076,
+   "durationInFrames": 381,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "The market view explains each stock in plain words. Its price on Solana, next to CoinGecko's reference price for the real share. How much is available to trade. And it all works on a phone.",
+     "file": "audio/vo/market_0.mp3",
+     "startFrame": 4084,
+     "durationFrames": 366,
+     "words": [
+      {
+       "word": "The",
+       "start": 4084,
+       "end": 4088
+      },
+      {
+       "word": "market",
+       "start": 4090,
+       "end": 4099
+      },
+      {
+       "word": "view",
+       "start": 4100,
+       "end": 4105
+      },
+      {
+       "word": "explains",
+       "start": 4106,
+       "end": 4120
+      },
+      {
+       "word": "each",
+       "start": 4123,
+       "end": 4128
+      },
+      {
+       "word": "stock",
+       "start": 4130,
+       "end": 4139
+      },
+      {
+       "word": "in",
+       "start": 4141,
+       "end": 4145
+      },
+      {
+       "word": "plain",
+       "start": 4147,
+       "end": 4155
+      },
+      {
+       "word": "words.",
+       "start": 4157,
+       "end": 4175
+      },
+      {
+       "word": "Its",
+       "start": 4183,
+       "end": 4188
+      },
+      {
+       "word": "price",
+       "start": 4189,
+       "end": 4198
+      },
+      {
+       "word": "on",
+       "start": 4199,
+       "end": 4202
+      },
+      {
+       "word": "Solana,",
+       "start": 4205,
+       "end": 4224
+      },
+      {
+       "word": "next",
+       "start": 4231,
+       "end": 4237
+      },
+      {
+       "word": "to",
+       "start": 4238,
+       "end": 4240
+      },
+      {
+       "word": "Coin",
+       "start": 4241,
+       "end": 4247
+      },
+      {
+       "word": "Gecko's",
+       "start": 4249,
+       "end": 4258
+      },
+      {
+       "word": "reference",
+       "start": 4259,
+       "end": 4270
+      },
+      {
+       "word": "price",
+       "start": 4271,
+       "end": 4284
+      },
+      {
+       "word": "for",
+       "start": 4288,
+       "end": 4292
+      },
+      {
+       "word": "the",
+       "start": 4293,
+       "end": 4295
+      },
+      {
+       "word": "real",
+       "start": 4297,
+       "end": 4303
+      },
+      {
+       "word": "share.",
+       "start": 4305,
+       "end": 4319
+      },
+      {
+       "word": "How",
+       "start": 4330,
+       "end": 4334
+      },
+      {
+       "word": "much",
+       "start": 4335,
+       "end": 4341
+      },
+      {
+       "word": "is",
+       "start": 4343,
+       "end": 4347
+      },
+      {
+       "word": "available",
+       "start": 4348,
+       "end": 4362
+      },
+      {
+       "word": "to",
+       "start": 4363,
+       "end": 4365
+      },
+      {
+       "word": "trade.",
+       "start": 4367,
+       "end": 4382
+      },
+      {
+       "word": "And",
+       "start": 4391,
+       "end": 4395
+      },
+      {
+       "word": "it",
+       "start": 4396,
+       "end": 4399
+      },
+      {
+       "word": "all",
+       "start": 4400,
+       "end": 4408
+      },
+      {
+       "word": "works",
+       "start": 4410,
+       "end": 4418
+      },
+      {
+       "word": "on",
+       "start": 4420,
+       "end": 4424
+      },
+      {
+       "word": "a",
+       "start": 4425,
+       "end": 4426
+      },
+      {
+       "word": "phone.",
+       "start": 4427,
+       "end": 4449
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "safety",
+   "from": 4457,
+   "durationInFrames": 455,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "The rules are short. You approve every trade. DustStock takes no fee. A coin that would lose more than ten percent of its value is left unticked. And dollar coins, SOL, staked SOL and stocks are never swept.",
+     "file": "audio/vo/safety_0.mp3",
+     "startFrame": 4465,
+     "durationFrames": 439,
+     "words": [
+      {
+       "word": "The",
+       "start": 4465,
+       "end": 4469
+      },
+      {
+       "word": "rules",
+       "start": 4471,
+       "end": 4481
+      },
+      {
+       "word": "are",
+       "start": 4483,
+       "end": 4487
+      },
+      {
+       "word": "short.",
+       "start": 4488,
+       "end": 4503
+      },
+      {
+       "word": "You",
+       "start": 4510,
+       "end": 4514
+      },
+      {
+       "word": "approve",
+       "start": 4516,
+       "end": 4529
+      },
+      {
+       "word": "every",
+       "start": 4530,
+       "end": 4539
+      },
+      {
+       "word": "trade.",
+       "start": 4541,
+       "end": 4557
+      },
+      {
+       "word": "Dust",
+       "start": 4564,
+       "end": 4570
+      },
+      {
+       "word": "Stock",
+       "start": 4571,
+       "end": 4578
+      },
+      {
+       "word": "takes",
+       "start": 4579,
+       "end": 4587
+      },
+      {
+       "word": "no",
+       "start": 4591,
+       "end": 4598
+      },
+      {
+       "word": "fee.",
+       "start": 4601,
+       "end": 4615
+      },
+      {
+       "word": "A",
+       "start": 4625,
+       "end": 4627
+      },
+      {
+       "word": "coin",
+       "start": 4630,
+       "end": 4638
+      },
+      {
+       "word": "that",
+       "start": 4640,
+       "end": 4643
+      },
+      {
+       "word": "would",
+       "start": 4644,
+       "end": 4649
+      },
+      {
+       "word": "lose",
+       "start": 4651,
+       "end": 4659
+      },
+      {
+       "word": "more",
+       "start": 4661,
+       "end": 4666
+      },
+      {
+       "word": "than",
+       "start": 4667,
+       "end": 4671
+      },
+      {
+       "word": "ten",
+       "start": 4673,
+       "end": 4677
+      },
+      {
+       "word": "percent",
+       "start": 4678,
+       "end": 4687
+      },
+      {
+       "word": "of",
+       "start": 4688,
+       "end": 4689
+      },
+      {
+       "word": "its",
+       "start": 4690,
+       "end": 4694
+      },
+      {
+       "word": "value",
+       "start": 4695,
+       "end": 4710
+      },
+      {
+       "word": "is",
+       "start": 4715,
+       "end": 4720
+      },
+      {
+       "word": "left",
+       "start": 4721,
+       "end": 4727
+      },
+      {
+       "word": "unticked.",
+       "start": 4728,
+       "end": 4747
+      },
+      {
+       "word": "And",
+       "start": 4756,
+       "end": 4760
+      },
+      {
+       "word": "dollar",
+       "start": 4762,
+       "end": 4769
+      },
+      {
+       "word": "coins,",
+       "start": 4771,
+       "end": 4785
+      },
+      {
+       "word": "Sol,",
+       "start": 4790,
+       "end": 4806
+      },
+      {
+       "word": "staked",
+       "start": 4809,
+       "end": 4819
+      },
+      {
+       "word": "Sol,",
+       "start": 4821,
+       "end": 4834
+      },
+      {
+       "word": "and",
+       "start": 4836,
+       "end": 4841
+      },
+      {
+       "word": "stocks",
+       "start": 4844,
+       "end": 4857
+      },
+      {
+       "word": "are",
+       "start": 4866,
+       "end": 4871
+      },
+      {
+       "word": "never",
+       "start": 4873,
+       "end": 4879
+      },
+      {
+       "word": "swept.",
+       "start": 4881,
+       "end": 4904
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "from": 4912,
+   "durationInFrames": 409,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "DustStock. Turn forgotten coins into something you want to own. Try it now, at duststock.mrnetwork.tech.",
+     "file": "audio/vo/close_0.mp3",
+     "startFrame": 4920,
+     "durationFrames": 282,
+     "words": [
+      {
+       "word": "Dust",
+       "start": 4920,
+       "end": 4928
+      },
+      {
+       "word": "Stock.",
+       "start": 4929,
+       "end": 4943
+      },
+      {
+       "word": "Turn",
+       "start": 4957,
+       "end": 4966
+      },
+      {
+       "word": "forgotten",
+       "start": 4968,
+       "end": 4981
+      },
+      {
+       "word": "coins",
+       "start": 4983,
+       "end": 4995
+      },
+      {
+       "word": "into",
+       "start": 4997,
+       "end": 5003
+      },
+      {
+       "word": "something",
+       "start": 5005,
+       "end": 5014
+      },
+      {
+       "word": "you",
+       "start": 5016,
+       "end": 5018
+      },
+      {
+       "word": "want",
+       "start": 5020,
+       "end": 5025
+      },
+      {
+       "word": "to",
+       "start": 5027,
+       "end": 5028
+      },
+      {
+       "word": "own.",
+       "start": 5031,
+       "end": 5045
+      },
+      {
+       "word": "Try",
+       "start": 5060,
+       "end": 5067
+      },
+      {
+       "word": "it",
+       "start": 5069,
+       "end": 5072
+      },
+      {
+       "word": "now,",
+       "start": 5073,
+       "end": 5085
+      },
+      {
+       "word": "at",
+       "start": 5090,
+       "end": 5095
+      },
+      {
+       "word": "dust",
+       "start": 5097,
+       "end": 5103
+      },
+      {
+       "word": "stock,",
+       "start": 5104,
+       "end": 5118
+      },
+      {
+       "word": "dot",
+       "start": 5126,
+       "end": 5132
+      },
+      {
+       "word": "mister",
+       "start": 5135,
+       "end": 5143
+      },
+      {
+       "word": "network,",
+       "start": 5145,
+       "end": 5163
+      },
+      {
+       "word": "dot",
+       "start": 5173,
+       "end": 5179
+      },
+      {
+       "word": "tech.",
+       "start": 5181,
+       "end": 5201
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

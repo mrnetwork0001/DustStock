@@ -1,0 +1,296 @@
+{
+ "demo": {
+  "file": "footage/demo.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 516,
+  "marks": {
+   "demo.press": 202,
+   "demo.click": 245,
+   "demo.loaded": 257,
+   "demo.settled": 372
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "duststock.vercel.app",
+  "rects": {
+   "title": {
+    "x": 136,
+    "y": 160,
+    "w": 758,
+    "h": 294
+   },
+   "cta": {
+    "x": 136,
+    "y": 598,
+    "w": 224,
+    "h": 48
+   },
+   "panel": {
+    "x": 136,
+    "y": 76,
+    "w": 1328,
+    "h": 1215
+   },
+   "summary": {
+    "x": 169,
+    "y": 240,
+    "w": 1262,
+    "h": 40
+   },
+   "label": {
+    "x": 352,
+    "y": 109,
+    "w": 403,
+    "h": 25
+   },
+   "attribution": {
+    "x": 586,
+    "y": 196,
+    "w": 150,
+    "h": 17
+   }
+  }
+ },
+ "market": {
+  "file": "footage/market.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 270,
+  "marks": {
+   "market.card": 114
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "duststock.vercel.app/#market",
+  "rects": {
+   "section": {
+    "x": 136,
+    "y": 84,
+    "w": 1328,
+    "h": 807
+   },
+   "nvda": null,
+   "spy": null,
+   "pill": {
+    "x": 1059,
+    "y": 126,
+    "w": 405,
+    "h": 15
+   },
+   "before": {
+    "x": 605,
+    "y": 345,
+    "w": 390,
+    "h": 77
+   }
+  }
+ },
+ "pick": {
+  "file": "footage/pick.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 540,
+  "marks": {
+   "pick.untick": 23,
+   "pick.retick": 96,
+   "pick.spy": 163,
+   "pick.nvda": 207,
+   "pick.aapl": 251,
+   "pick.tsla": 295,
+   "pick.meta": 338,
+   "pick.gld": 382,
+   "pick.final": 455
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "duststock.vercel.app",
+  "rects": {
+   "coins": {
+    "x": 169,
+    "y": 356,
+    "w": 748,
+    "h": 382
+   },
+   "targets": {
+    "x": 962,
+    "y": 352,
+    "w": 448,
+    "h": 248
+   }
+  }
+ },
+ "receipt": {
+  "file": "footage/receipt.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 317,
+  "marks": {
+   "receipt.press": 14,
+   "receipt.shown": 129
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "duststock.vercel.app",
+  "rects": {
+   "card": {
+    "x": 448,
+    "y": 97,
+    "w": 704,
+    "h": 559
+   },
+   "banner": {
+    "x": 481,
+    "y": 110,
+    "w": 264,
+    "h": 15
+   }
+  }
+ },
+ "safety": {
+  "file": "footage/safety.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 186,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "duststock.vercel.app",
+  "rects": {}
+ },
+ "split": {
+  "file": "footage/split.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 480,
+  "marks": {
+   "split.on": 48,
+   "split.ratio": 150,
+   "split.preview": 340
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "duststock.vercel.app",
+  "rects": {
+   "split": {
+    "x": 962,
+    "y": 237,
+    "w": 448,
+    "h": 348
+   },
+   "ratio": {
+    "x": 962,
+    "y": 462,
+    "w": 448,
+    "h": 40
+   },
+   "preview": {
+    "x": 962,
+    "y": 300,
+    "w": 448,
+    "h": 188
+   },
+   "sixdays": null,
+   "button": {
+    "x": 962,
+    "y": 620,
+    "w": 448,
+    "h": 48
+   }
+  }
+ },
+ "blink_stock": {
+  "file": "footage/blink_stock.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 302,
+  "marks": {
+   "blink_stock.press": 194
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "duststock.vercel.app/stock/NVDAx",
+  "rects": {
+   "main": {
+    "x": 0,
+    "y": 0,
+    "w": 1600,
+    "h": 1297
+   },
+   "button": {
+    "x": 744,
+    "y": 673,
+    "w": 111,
+    "h": 48
+   }
+  }
+ },
+ "blink_sweep": {
+  "file": "footage/blink_sweep.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 306,
+  "marks": {
+   "blink_sweep.press": 195
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "duststock.vercel.app/sweep/NVDAx",
+  "rects": {
+   "main": {
+    "x": 0,
+    "y": 0,
+    "w": 1600,
+    "h": 1126
+   },
+   "button": {
+    "x": 625,
+    "y": 771,
+    "w": 350,
+    "h": 48
+   }
+  }
+ },
+ "phone": {
+  "file": "footage/phone.mp4",
+  "width": 1170,
+  "height": 2532,
+  "durationFrames": 630,
+  "marks": {
+   "phone.press": 150,
+   "phone.loaded": 177,
+   "phone.scroll": 315
+  },
+  "deviceScale": 3,
+  "viewport": {
+   "w": 390,
+   "h": 844
+  },
+  "url": "duststock.vercel.app",
+  "rects": {}
+ }
+}

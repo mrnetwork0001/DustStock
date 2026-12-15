@@ -1,0 +1,38 @@
+{
+ "title": "DustStock: turn forgotten coins into something you want to own",
+ "model": "eleven_multilingual_v2",
+ "voices": {
+  "narrator": {
+   "name": "Daniel",
+   "id": "onwK4e9ZLuTAKqWW03F9",
+   "settings": { "stability": 0.5, "similarity_boost": 0.8, "style": 0.2, "use_speaker_boost": true, "speed": 1.12 }
+  }
+ },
+ "scenes": [
+  { "id": "problem", "seconds": 1, "lines": [ { "voice": "narrator",
+    "text": "Use crypto for a while, and your wallet fills with leftovers. This is a real, public Solana wallet. Eight hundred and sixty-seven different coins. DustStock priced the first three hundred. Twelve can be sold, for fifty-seven dollars. Two hundred and seventy-seven cannot, or are worth less than the fee. Too small, and too fiddly, to sort by hand.",
+    "say": "Use crypto for a while, and your wallet fills with leftovers. This is a real, public Solana wallet. Eight hundred and sixty-seven different coins. Dust Stock priced the first three hundred. Twelve can be sold, for fifty-seven dollars. Two hundred and seventy-seven cannot, or are worth less than the fee. Too small, and too fiddly, to sort by hand." } ] },
+  { "id": "solana", "seconds": 1, "lines": [ { "voice": "narrator",
+    "text": "Why Solana? First, cost. A trade here costs less than a cent in network fees, so even a two dollar leftover is worth moving. Second, the destination. Tokenized stocks and gold already trade on Solana, around the clock, even when Wall Street is closed. Third, sharing. A purchase, or a whole sweep, fits in one link." } ] },
+  { "id": "coingecko", "seconds": 1, "lines": [ { "voice": "narrator",
+    "text": "Why CoinGecko? Because a wallet cannot price a coin it has never heard of. CoinGecko's onchain API can. Give it the coin's address, and it returns the price, the daily change, and the liquidity in its pools. Liquidity is what matters. This coin is worth seven million dollars on paper. Its pools hold nine cents. Token metadata gives each coin its name. And for stocks, the real world asset endpoint gives the reference price of the real share. One rule: a number is live CoinGecko data, or it is not shown.",
+    "say": "Why Coin Gecko? Because a wallet cannot price a coin it has never heard of. Coin Gecko's onchain A P I can. Give it the coin's address, and it returns the price, the daily change, and the liquidity in its pools. Liquidity is what matters. This coin is worth seven million dollars on paper. Its pools hold nine cents. Token metadata gives each coin its name. And for stocks, the real world asset endpoint gives the reference price of the real share. One rule: a number is live Coin Gecko data, or it is not shown." } ] },
+  { "id": "scan", "seconds": 1, "lines": [ { "voice": "narrator",
+    "text": "So we built DustStock. Connect a wallet, or try the demo wallet: real coins, live prices, pretend balances. One line tells you where you stand. Five coins, about twenty dollars, all worth sweeping.",
+    "say": "So we built Dust Stock. Connect a wallet, or try the demo wallet: real coins, live prices, pretend balances. One line tells you where you stand. Five coins, about twenty dollars, all worth sweeping." } ] },
+  { "id": "choose", "seconds": 1, "lines": [ { "voice": "narrator",
+    "text": "Tick the coins you want to clear. Choose what they become: the S&P 500, NVIDIA, Apple, Tesla, Meta, or gold. Or split them between two. A live quote shows what you would get, before you approve anything.",
+    "say": "Tick the coins you want to clear. Choose what they become: the S and P five hundred, Nvidia, Apple, Tesla, Meta, or gold. Or split them between two. A live quote shows what you would get, before you approve anything." } ] },
+  { "id": "sweep", "seconds": 1, "lines": [ { "voice": "narrator",
+    "text": "Then sweep. Each coin is one trade through Jupiter. Approve them one by one in your own wallet, or all at once. When it is done, you get a receipt to share. This one is real: a sweep on Solana mainnet, approved in Solflare." } ] },
+  { "id": "market", "seconds": 1, "lines": [ { "voice": "narrator",
+    "text": "The market view explains each stock in plain words. Its price on Solana, next to CoinGecko's reference price for the real share. How much is available to trade. And it all works on a phone.",
+    "say": "The market view explains each stock in plain words. Its price on Solana, next to Coin Gecko's reference price for the real share. How much is available to trade. And it all works on a phone." } ] },
+  { "id": "safety", "seconds": 1, "lines": [ { "voice": "narrator",
+    "text": "The rules are short. You approve every trade. DustStock takes no fee. A coin that would lose more than ten percent of its value is left unticked. And dollar coins, SOL, staked SOL and stocks are never swept.",
+    "say": "The rules are short. You approve every trade. Dust Stock takes no fee. A coin that would lose more than ten percent of its value is left unticked. And dollar coins, Sol, staked Sol, and stocks are never swept." } ] },
+  { "id": "close", "seconds": 1, "lines": [ { "voice": "narrator",
+    "text": "DustStock. Turn forgotten coins into something you want to own. Try it now, at duststock.mrnetwork.tech.",
+    "say": "Dust Stock. Turn forgotten coins into something you want to own. Try it now, at dust stock, dot mister network, dot tech." } ] }
+ ]
+}
