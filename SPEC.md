@@ -43,7 +43,7 @@
   - `public/actions.json` mapping `/stock/*` → `/api/actions/stock/*`
   - `GET /api/actions/stock/[symbol]` returning Action metadata (title, live CoinGecko price in description, icon, and action buttons: `Buy $5`, `Buy $10`, `Buy $25`, `Custom $`)
   - `POST /api/actions/stock/[symbol]` accepting `{ account }` + `?amount=10`, building a Jupiter swap transaction (SOL → target tokenized stock), and returning `{ transaction, message }` with proper Solana Actions CORS headers (`Access-Control-Allow-Origin: *`, `X-Action-Version`, `X-Blockchain-Ids`).
-- Verifiable live on DustStock's own pages, `https://duststock.vercel.app/stock/NVDAx` and `https://duststock.vercel.app/sweep/NVDAx` (and, when available, on `https://dial.to/?action=solana-action:<deployed-url>/api/actions/stock/NVDAx`).
+- Verifiable live on DustStock's own pages, `https://duststock.mrnetwork.tech/stock/NVDAx` and `https://duststock.mrnetwork.tech/sweep/NVDAx` (and, when available, on `https://dial.to/?action=solana-action:<deployed-url>/api/actions/stock/NVDAx`).
 
 ---
 

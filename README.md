@@ -13,7 +13,7 @@ Built for **Long Tail: A CoinGecko API Hackathon on Solana** (Superteam × CoinG
 | :--- | :--- |
 | Live app | **TODO: add deployed URL** |
 | Demo video (3 min or less) | **TODO: add video link** |
-| Example Blink | https://duststock.vercel.app/stock/NVDAx |
+| Example Blink | https://duststock.mrnetwork.tech/stock/NVDAx |
 
 ---
 
@@ -63,7 +63,7 @@ Why CoinGecko matters here: wallets usually cannot price obscure long-tail token
 ## How Solana is used
 
 - **Wallet connection.** Solana Wallet Adapter (`src/components/WalletProvider.tsx`) for standard Solana wallets such as Phantom and Solflare.
-  - **Which wallet to test with:** use **Phantom**. As of 15 Dec 2026, Solflare's site scanner blocks approval requests from this new address ("Scam site detected") on both its extension and phone app, although the address is on no public blocklist and the same Jupiter swap goes through in Phantom. Scanning, previews and the demo wallet all work in Solflare; only the final approval is stopped, and the app says so when Solflare is connected.
+  - **Wallets tested with real trades (15 Dec 2026):** Phantom and Solflare, both on `duststock.mrnetwork.tech`. The older `duststock.vercel.app` address still works in Phantom, but Solflare's site scanner blocks approvals there ("Scam site detected"), so use the `mrnetwork.tech` address with Solflare.
 - **On-chain wallet scan.** `src/lib/solana.ts` reads the wallet's token accounts straight from a Solana RPC node, covering both the classic SPL Token program and Token-2022.
 - **Swaps through Jupiter.** `src/lib/jupiter.ts` asks Jupiter's Swap API (`https://lite-api.jup.ag/swap/v1`, `/quote` then `/swap`) for a route and an unsigned transaction. The user's own wallet signs and sends it; the app never holds keys or funds. A sweep asks for one approval per coin by default; ticking "Approve all at once" asks the wallet once for every trade, and each coin is still its own trade.
 - **Solana Actions / Blinks.**
@@ -124,13 +124,13 @@ For a production build: `npm run build && npm start`. To deploy, import the repo
 DustStock shows its own Blinks, so all you need is the page link. It works the same on the deployed app and on `http://localhost:3000`.
 
 1. Open:
-   `https://duststock.vercel.app/stock/NVDAx`
+   `https://duststock.mrnetwork.tech/stock/NVDAx`
    Swap `NVDAx` for `SPYx`, `AAPLx`, `TSLAx`, `METAx`, `GLDx` or `USDC`.
 2. You should see the DustStock card with the live price and the `Buy $5`, `Buy $10`, `Buy $25` and custom amount buttons.
 3. Press a button. If no wallet is connected yet, the wallet picker opens first. Then the card shows what the swap is, and your wallet shows it for approval. Nothing is sent until you approve it.
 
 Optional second viewer, when available: Dialect's `dial.to` can show the same Action from a public `https://` URL at
-`https://dial.to/?action=solana-action:https://duststock.vercel.app/api/actions/stock/NVDAx`.
+`https://dial.to/?action=solana-action:https://duststock.mrnetwork.tech/api/actions/stock/NVDAx`.
 It is an outside service and is sometimes offline; DustStock does not depend on it.
 
 Quick checks from a terminal:
@@ -153,8 +153,8 @@ For apps and wallets that understand Solana Blinks, the page `https://<deployed-
 ### The Sweep Blink
 
 1. Open:
-   `https://duststock.vercel.app/sweep/NVDAx`
-   Swap `NVDAx` for `SPYx`, `AAPLx`, `TSLAx`, `METAx` or `GLDx`. (Optional second viewer, when available: `https://dial.to/?action=solana-action:https://duststock.vercel.app/api/actions/sweep/NVDAx`.)
+   `https://duststock.mrnetwork.tech/sweep/NVDAx`
+   Swap `NVDAx` for `SPYx`, `AAPLx`, `TSLAx`, `METAx` or `GLDx`. (Optional second viewer, when available: `https://dial.to/?action=solana-action:https://duststock.mrnetwork.tech/api/actions/sweep/NVDAx`.)
 2. You should see the card "Sweep your forgotten coins into NVIDIA xStock (NVDAx)" with one button, `Sweep my coins`.
 3. Connect a wallet that holds a few small leftover coins (each worth between $0.50 and $25) and press the button. Your wallet shows one swap, for your most valuable small coin. Nothing is sent until you approve it.
 4. After that swap confirms, the card changes to the next coin (`Sweep <coin>`). Approve as many as you like, or stop at any time. If you decline a swap in your wallet, nothing is sent and the same button lets you try again. When there is nothing left, the card ends with a plain summary: which swaps were checked on Solana, which could not be confirmed, and which coins were skipped.

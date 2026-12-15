@@ -128,6 +128,8 @@ export interface SwapQuoteSummary {
   /** Raw integer amount of the output token (base units) */
   outAmount: string;
   priceImpactPct: string;
+  /** Mints the route passes through on the way (not the coin sold, not the one bought) */
+  viaMints?: string[];
 }
 
 /** POST /api/swap success response */

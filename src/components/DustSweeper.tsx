@@ -1032,7 +1032,7 @@ export function DustSweeper({
 
     let stoppedBy: SweepRun["stoppedBy"] = null;
     /** Batch only: trades that are prepared and checked, waiting for the one approval. */
-    const prepared: { i: number; transaction: string; outAmount: string }[] = [];
+    let prepared: { i: number; transaction: string; outAmount: string; via: string[] }[] = [];
 
     try {
       for (let i = 0; i < list.length; i++) {
@@ -1095,6 +1095,7 @@ export function DustSweeper({
             i,
             transaction: built.data.swapTransaction,
             outAmount: built.data.quote.outAmount,
+            via: built.data.quote.viaMints ?? [],
           });
           update(i, { status: "waiting" });
           continue;
@@ -1134,8 +1135,32 @@ export function DustSweeper({
             update(p.i, { status: "notstarted", message: "Not started - left untouched." });
           }
         } else {
+          // A trade can pass through another coin of this same sweep on its way. The wallet's
+          // safety check expects that coin to still be there, so such a trade has to finish
+          // before the coin itself is sold. Two trades that each pass through the other's coin
+          // cannot share one approval: the later one waits for a sweep of its own.
+          const ordered: typeof prepared = [];
+          let rest = prepared;
+          while (rest.length > 0) {
+            const free = rest.filter(
+              (p) => !rest.some((q) => q !== p && q.via.includes(list[p.i].token.mint))
+            );
+            if (free.length === 0) break;
+            ordered.push(...free);
+            rest = rest.filter((p) => !free.includes(p));
+          }
+          for (const p of rest) {
+            update(p.i, {
+              status: "skipped",
+              message: "Left out of this approval - convert this one on its own.",
+            });
+          }
+          prepared = ordered;
           for (const p of prepared) update(p.i, { status: "approve" });
-          const signed = await signBatch(
+          const signed: Awaited<ReturnType<typeof signBatch>> =
+            prepared.length === 0
+              ? { status: "signed", transactions: [] }
+              : await signBatch(
             prepared.map((p) => p.transaction),
             signAllTransactions
           );

@@ -264,10 +264,13 @@ export async function signBatch(
   }
 }
 
+const BATCH_CONFIRM_TIMEOUT_MS = 30_000;
+
 /**
- * Send trades the wallet has already approved, one after another, then watch them all with a
- * single status check every two seconds (at most ~75s). `onSent` and `onResult` are called
- * with each trade's position in the list. Never throws.
+ * Send trades the wallet has already approved, strictly one after another: each one is sent
+ * only when the one before it has finished. Wallets attach a safety check to every trade that
+ * expects the wallet to look the way it did at approval, so trades must land in the order they
+ * were approved in. `onSent` and `onResult` get each trade's position in the list. Never throws.
  */
 export async function sendSignedBatch(
   transactions: VersionedTransaction[],
@@ -275,15 +278,12 @@ export async function sendSignedBatch(
   onSent: (index: number, signature: string) => void,
   onResult: (index: number, result: ExecuteResult) => void
 ): Promise<void> {
-  const pending = new Map<number, string>();
   for (let i = 0; i < transactions.length; i++) {
+    let signature: string;
     try {
-      const signature = await connection.sendRawTransaction(
-        transactions[i].serialize(),
-        { maxRetries: 3 }
-      );
-      pending.set(i, signature);
-      onSent(i, signature);
+      signature = await connection.sendRawTransaction(transactions[i].serialize(), {
+        maxRetries: 3,
+      });
     } catch (err) {
       onResult(i, {
         status: "failed",
@@ -293,43 +293,47 @@ export async function sendSignedBatch(
             ? "The Solana network connection is busy. Nothing was sent for this coin."
             : "This trade no longer matched the preview, so it wasn't sent. The coin stayed in your wallet.",
       });
+      continue;
     }
-  }
+    onSent(i, signature);
 
-  const deadline = Date.now() + CONFIRM_TIMEOUT_MS;
-  while (pending.size > 0 && Date.now() < deadline) {
-    const entries = [...pending.entries()];
-    try {
-      const res = await connection.getSignatureStatuses(entries.map(([, sig]) => sig));
-      entries.forEach(([index, signature], k) => {
-        const status = res.value[k];
-        if (!status) return;
-        if (status.err) {
-          pending.delete(index);
-          onResult(index, {
-            status: "failed",
-            signature,
-            message: "The trade didn't go through, so your tokens stayed in your wallet.",
-          });
-        } else if (
-          status.confirmationStatus === "confirmed" ||
-          status.confirmationStatus === "finalized"
-        ) {
-          pending.delete(index);
-          onResult(index, { status: "confirmed", signature });
+    let outcome: "confirmed" | "failed" | "timeout" = "timeout";
+    const deadline = Date.now() + BATCH_CONFIRM_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      try {
+        const status = (await connection.getSignatureStatuses([signature])).value[0];
+        if (status?.err) {
+          outcome = "failed";
+          break;
         }
-      });
-    } catch {
-      // A failed status check says nothing about the trades themselves - keep polling.
+        if (
+          status?.confirmationStatus === "confirmed" ||
+          status?.confirmationStatus === "finalized"
+        ) {
+          outcome = "confirmed";
+          break;
+        }
+      } catch {
+        // A failed status check says nothing about the trade itself - keep polling.
+      }
+      await sleep(1_000);
     }
-    if (pending.size > 0) await sleep(CONFIRM_POLL_MS);
-  }
-  for (const [index, signature] of pending) {
-    onResult(index, {
-      status: "unconfirmed",
-      signature,
-      message:
-        "This was sent, but we couldn't confirm it in time. Open the receipt to see whether it went through.",
-    });
+    onResult(
+      i,
+      outcome === "confirmed"
+        ? { status: "confirmed", signature }
+        : outcome === "failed"
+          ? {
+              status: "failed",
+              signature,
+              message: "The trade didn't go through, so your tokens stayed in your wallet.",
+            }
+          : {
+              status: "unconfirmed",
+              signature,
+              message:
+                "This was sent, but we couldn't confirm it in time. Open the receipt to see whether it went through.",
+            }
+    );
   }
 }

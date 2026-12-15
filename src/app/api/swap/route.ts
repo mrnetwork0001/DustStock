@@ -109,6 +109,7 @@ export async function POST(request: NextRequest) {
         inAmount: quote.inAmount,
         outAmount: quote.outAmount,
         priceImpactPct: String(quote.priceImpactPct ?? "0"),
+        viaMints: routeViaMints(quote.routePlan, inputMint, outputMint),
       },
     };
 
@@ -137,4 +138,18 @@ export async function POST(request: NextRequest) {
       ...devDetail(error),
     });
   }
+}
+
+/** Every mint a Jupiter route touches between the coin sold and the one bought. */
+function routeViaMints(routePlan: unknown, inputMint: string, outputMint: string): string[] {
+  const seen = new Set<string>();
+  if (Array.isArray(routePlan)) {
+    for (const hop of routePlan) {
+      const info = (hop as { swapInfo?: { inputMint?: unknown; outputMint?: unknown } } | null)?.swapInfo;
+      for (const m of [info?.inputMint, info?.outputMint]) {
+        if (typeof m === "string" && m !== inputMint && m !== outputMint) seen.add(m);
+      }
+    }
+  }
+  return [...seen];
 }
