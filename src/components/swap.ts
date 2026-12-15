@@ -162,25 +162,19 @@ async function waitForConfirmation(
 }
 
 /**
- * Sign + send a transaction built by /api/swap, then wait (at most ~75s) for it to confirm.
+ * Sign + send a base64 transaction, then wait (at most ~75s) for it to confirm.
  * Never throws. `onSent` fires as soon as the wallet has approved and sent it.
+ * Shared by the in-app trades (executeSwap) and the Blink card (ActionCard).
  */
-export async function executeSwap(
-  swap: SwapResponse,
+export async function executeTransaction(
+  transactionBase64: string,
   connection: Connection,
   sendTransaction: WalletContextState["sendTransaction"],
   onSent?: (signature: string) => void
 ): Promise<ExecuteResult> {
-  if (!swap.swapTransaction) {
-    return {
-      status: "failed",
-      message: "We couldn't prepare this trade. Please try again.",
-    };
-  }
-
   let signature: string;
   try {
-    const bytes = Uint8Array.from(atob(swap.swapTransaction), (c) =>
+    const bytes = Uint8Array.from(atob(transactionBase64), (c) =>
       c.charCodeAt(0)
     );
     const tx = VersionedTransaction.deserialize(bytes);
@@ -208,4 +202,23 @@ export async function executeSwap(
     message:
       "This was sent, but we couldn't confirm it in time. Open the receipt to see whether it went through.",
   };
+}
+
+/**
+ * Sign + send a transaction built by /api/swap, then wait (at most ~75s) for it to confirm.
+ * Never throws. `onSent` fires as soon as the wallet has approved and sent it.
+ */
+export async function executeSwap(
+  swap: SwapResponse,
+  connection: Connection,
+  sendTransaction: WalletContextState["sendTransaction"],
+  onSent?: (signature: string) => void
+): Promise<ExecuteResult> {
+  if (!swap.swapTransaction) {
+    return {
+      status: "failed",
+      message: "We couldn't prepare this trade. Please try again.",
+    };
+  }
+  return executeTransaction(swap.swapTransaction, connection, sendTransaction, onSent);
 }
